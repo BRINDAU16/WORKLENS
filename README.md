@@ -1,32 +1,66 @@
-# React + TypeScript + Vite
+# WorkLens 🛡️
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+### AI Companion for Fair Wages, Safer Work & Smarter Gig Working
 
-Currently, two official plugins are available:
+> **See the value of your work.**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+WorkLens is an AI-powered companion designed for gig workers such as delivery riders, cab drivers, and other platform-based workers.
 
-## React Compiler
+It helps workers understand their earnings, identify **possible underpayments**, combine earnings from multiple platforms, monitor working patterns, and get AI-powered guidance on wages, rights, complaints, and workplace safety.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the Oxlint configuration
+## ✨ Why WorkLens?
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+Gig platforms make it easy to complete jobs, but workers often lack tools to understand whether their work is:
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+- 💰 **Fairly paid**
+- ⏱️ **Worth the time spent**
+- 🛡️ **Safe**
+- 📊 **Financially sustainable**
+- ⚖️ **Fair according to available benchmarks**
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+WorkLens puts these insights into one simple interface.
+
+---
+
+## 🚀 Core Features
+
+### 📷 Smart Receipt & Screenshot OCR
+
+Upload a screenshot or receipt from a supported gig platform and WorkLens uses **Tesseract OCR** to extract job information.
+
+Automatically identifies information such as:
+
+- Platform
+- Ride / Order ID
+- Date & time
+- Fare
+- Distance
+- Duration
+- Pickup location
+- Drop location
+
+Workers can review and edit extracted information before saving it.
+
+---
+
+### ⚖️ Fairness Check
+
+WorkLens compares the actual payout against an estimated fair-rate benchmark based on factors such as:
+
+- Distance
+- Duration
+- Base fare
+- Time of day
+- Shift conditions
+- Platform/job context
+
+Example:
+
+```text
+Actual payout:       ₹72
+Estimated fair rate: ₹95
+
+Possible underpayment: ₹23
+Difference:           24.2%
