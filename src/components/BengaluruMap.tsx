@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Polyline, Tooltip, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -48,6 +48,12 @@ function FlyToCenter() {
 
 export default function BengaluruMap() {
   const mapRef = useRef<any>(null);
+  const [isMapReady, setIsMapReady] = useState(false);
+
+  useEffect(() => {
+    setIsMapReady(true);
+    return () => setIsMapReady(false);
+  }, []);
 
   return (
     <div className="relative w-full h-full rounded-2xl overflow-hidden">
@@ -84,94 +90,99 @@ export default function BengaluruMap() {
         </div>
       </div>
 
-      <MapContainer
-        center={BENGALURU_CENTER}
-        zoom={12}
-        scrollWheelZoom={false}
-        style={{ width: '100%', height: '100%' }}
-        ref={mapRef}
-        zoomControl={false}
-      >
-        <FlyToCenter />
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-        />
-
-        {/* Route polylines */}
-        {ROUTES.map((positions, i) => (
-          <Polyline
-            key={`route-${i}`}
-            positions={positions}
-            pathOptions={{
-              color: '#2E5BFF',
-              weight: 2.5,
-              opacity: 0.45,
-              dashArray: '6 4',
-            }}
-          />
-        ))}
-
-        {/* Completed trips */}
-        {COMPLETED_TRIPS.map((trip) => (
-          <CircleMarker
-            key={trip.label}
-            center={trip.pos}
-            radius={9}
-            pathOptions={{
-              fillColor: '#3DD598',
-              fillOpacity: 0.85,
-              color: 'white',
-              weight: 2,
-            }}
-          >
-            <Tooltip direction="top" offset={[0, -10]} opacity={1}>
-              <div className="text-xs font-semibold">
-                <p className="text-ink">{trip.label}</p>
-                <p className="text-success-dark">₹{trip.earnings}</p>
-              </div>
-            </Tooltip>
-          </CircleMarker>
-        ))}
-
-        {/* Underpaid trips */}
-        {UNDERPAID_TRIPS.map((trip) => (
-          <CircleMarker
-            key={trip.label}
-            center={trip.pos}
-            radius={9}
-            pathOptions={{
-              fillColor: '#FF5B6E',
-              fillOpacity: 0.85,
-              color: 'white',
-              weight: 2,
-            }}
-          >
-            <Tooltip direction="top" offset={[0, -10]} opacity={1}>
-              <div className="text-xs">
-                <p className="font-semibold text-ink">{trip.label}</p>
-                <p className="text-danger-dark font-medium">−₹{trip.shortfall} underpaid</p>
-              </div>
-            </Tooltip>
-          </CircleMarker>
-        ))}
-
-        {/* Current location */}
-        <CircleMarker
+      {isMapReady ? (
+        <MapContainer
+          key="bengaluru-map"
           center={BENGALURU_CENTER}
-          radius={12}
-          pathOptions={{
-            fillColor: '#2E5BFF',
-            fillOpacity: 1,
-            color: 'white',
-            weight: 3,
-          }}
+          zoom={12}
+          scrollWheelZoom={false}
+          style={{ width: '100%', height: '100%' }}
+          ref={mapRef}
+          zoomControl={false}
         >
-          <Tooltip direction="top" offset={[0, -14]} opacity={1} permanent>
-            <span className="text-[10px] font-bold text-brand-700">📍 You</span>
-          </Tooltip>
-        </CircleMarker>
-      </MapContainer>
+          <FlyToCenter />
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+          />
+
+          {/* Route polylines */}
+          {ROUTES.map((positions, i) => (
+            <Polyline
+              key={`route-${i}`}
+              positions={positions}
+              pathOptions={{
+                color: '#2E5BFF',
+                weight: 2.5,
+                opacity: 0.45,
+                dashArray: '6 4',
+              }}
+            />
+          ))}
+
+          {/* Completed trips */}
+          {COMPLETED_TRIPS.map((trip) => (
+            <CircleMarker
+              key={trip.label}
+              center={trip.pos}
+              radius={9}
+              pathOptions={{
+                fillColor: '#3DD598',
+                fillOpacity: 0.85,
+                color: 'white',
+                weight: 2,
+              }}
+            >
+              <Tooltip direction="top" offset={[0, -10]} opacity={1}>
+                <div className="text-xs font-semibold">
+                  <p className="text-ink">{trip.label}</p>
+                  <p className="text-success-dark">₹{trip.earnings}</p>
+                </div>
+              </Tooltip>
+            </CircleMarker>
+          ))}
+
+          {/* Underpaid trips */}
+          {UNDERPAID_TRIPS.map((trip) => (
+            <CircleMarker
+              key={trip.label}
+              center={trip.pos}
+              radius={9}
+              pathOptions={{
+                fillColor: '#FF5B6E',
+                fillOpacity: 0.85,
+                color: 'white',
+                weight: 2,
+              }}
+            >
+              <Tooltip direction="top" offset={[0, -10]} opacity={1}>
+                <div className="text-xs">
+                  <p className="font-semibold text-ink">{trip.label}</p>
+                  <p className="text-danger-dark font-medium">−₹{trip.shortfall} underpaid</p>
+                </div>
+              </Tooltip>
+            </CircleMarker>
+          ))}
+
+          {/* Current location */}
+          <CircleMarker
+            center={BENGALURU_CENTER}
+            radius={12}
+            pathOptions={{
+              fillColor: '#2E5BFF',
+              fillOpacity: 1,
+              color: 'white',
+              weight: 3,
+            }}
+          >
+            <Tooltip direction="top" offset={[0, -14]} opacity={1} permanent>
+              <span className="text-[10px] font-bold text-brand-700">📍 You</span>
+            </Tooltip>
+          </CircleMarker>
+        </MapContainer>
+      ) : (
+        <div className="h-full w-full bg-slate-900/60" />
+      )}
     </div>
   );
 }

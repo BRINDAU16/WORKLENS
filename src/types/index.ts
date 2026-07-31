@@ -28,6 +28,7 @@ export interface BLRDelivery {
   drop: string;           // Bengaluru area
   orderId: string;
   underpaid: boolean;
+  waitingMinutes?: number; // minutes spent waiting
 }
 
 export interface DailyBLR {

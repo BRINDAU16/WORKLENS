@@ -10,6 +10,9 @@ import WeeklyInsights from './pages/WeeklyInsights';
 import ComplaintGenerator from './pages/ComplaintGenerator';
 import Safety from './pages/Safety';
 import SavingsPlanner from './pages/SavingsPlanner';
+import HiddenCostCalculator from './pages/HiddenCostCalculator';
+import HelpDesk from './pages/HelpDesk';
+import OrderComparison from './pages/OrderComparison';
 import SignIn from './pages/SignIn';
 import RequireAuth from './components/auth/RequireAuth';
 
@@ -27,9 +30,12 @@ export default function App() {
             <Route path="fairness" element={<FairnessAnalysis />} />
             <Route path="assistant" element={<AIAssistant />} />
             <Route path="insights" element={<WeeklyInsights />} />
+            <Route path="compare" element={<OrderComparison />} />
+            <Route path="hidden-costs" element={<HiddenCostCalculator />} />
             <Route path="complaints" element={<ComplaintGenerator />} />
             <Route path="safety" element={<Safety />} />
             <Route path="savings" element={<SavingsPlanner />} />
+            <Route path="help" element={<HelpDesk />} />
           </Route>
         </Route>
 

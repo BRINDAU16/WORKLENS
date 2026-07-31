@@ -2,7 +2,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, Upload, Scale, Bot, BarChart3,
-  FileText, ShieldCheck, PiggyBank, ChevronLeft, X, Zap,
+  FileText, ShieldCheck, PiggyBank, Calculator, HelpCircle, ArrowRightLeft, ChevronLeft, X, Zap,
 } from 'lucide-react';
 
 const navItems = [
@@ -11,9 +11,12 @@ const navItems = [
   { label: 'Fairness',     path: '/fairness',    icon: Scale },
   { label: 'AI Assistant', path: '/assistant',   icon: Bot },
   { label: 'Insights',     path: '/insights',    icon: BarChart3 },
+  { label: 'Compare Jobs', path: '/compare',     icon: ArrowRightLeft },
+  { label: 'Hidden Costs', path: '/hidden-costs', icon: Calculator },
   { label: 'Complaints',   path: '/complaints',  icon: FileText },
   { label: 'Safety',       path: '/safety',      icon: ShieldCheck },
   { label: 'Savings',      path: '/savings',     icon: PiggyBank },
+  { label: 'Help Desk',    path: '/help',        icon: HelpCircle },
 ];
 
 interface SidebarProps {

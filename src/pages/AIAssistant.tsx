@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader';
 import { getAIResponse, defaultContext } from '../services/aiAssistant';
 import type { TripContext } from '../services/aiAssistant';
 import { blrDeliveries, formatINR } from '../utils/mockData';
+import AIEarningsExplainer from '../components/AIEarningsExplainer';
 import type { ChatMessage } from '../types';
 
 // ── Suggestion chips ──────────────────────────────────────────────────────────
@@ -271,6 +272,18 @@ export default function AIAssistant() {
               ))}
             </div>
           </div>
+
+          <AIEarningsExplainer
+            trip={{
+              platform: ctx.platform,
+              distance: ctx.distance,
+              duration: ctx.duration,
+              fare: ctx.fare,
+              expectedFare: Math.round(ctx.distance * 13 + ctx.duration * 1.5 + 35),
+              pickup: ctx.pickup,
+              drop: ctx.drop,
+            }}
+          />
         </div>
       </div>
     </motion.div>

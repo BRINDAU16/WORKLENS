@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { MapContainer, Marker, Polyline, Popup, TileLayer } from 'react-leaflet';
 import { divIcon } from 'leaflet';
@@ -145,6 +145,13 @@ const Legend = () => <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opac
 </motion.div>;
 
 export default function WorkLensMap() {
+  const [isMapReady, setIsMapReady] = useState(false);
+
+  useEffect(() => {
+    setIsMapReady(true);
+    return () => setIsMapReady(false);
+  }, []);
+
   const mappedJobs = useMemo<MappedJob[]>(() => blrDeliveries.map((job, index) => {
     const band = fairnessBand(job.fairnessScore);
     return { job, pickupPosition: positionFor(job.pickup, index, 0), dropPosition: positionFor(job.drop, index, 2), band, icon: createJobIcon(FAIRNESS_STYLE[band].color, index) };
@@ -155,13 +162,17 @@ export default function WorkLensMap() {
       <style>{`.worklens-svg-icon{background:transparent!important;border:0!important}.worklens-marker-enter{animation:worklens-marker-in .42s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--marker-delay)}.worklens-marker-enter:hover{animation:worklens-marker-hover .7s ease-in-out infinite alternate}@keyframes worklens-marker-in{from{opacity:0;transform:translateY(10px) scale(.55)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes worklens-marker-hover{to{transform:translateY(-4px)}}.worklens-driver-marker{position:relative;display:grid;place-items:center;width:48px;height:48px;animation:worklens-driver-float 2.4s ease-in-out infinite}.worklens-driver-pulse{position:absolute;width:28px;height:28px;border-radius:9999px;background:#3b82f6;animation:worklens-driver-pulse 1.8s ease-out infinite}@keyframes worklens-driver-float{50%{transform:translateY(-4px)}}@keyframes worklens-driver-pulse{0%{transform:scale(.75);opacity:.75}100%{transform:scale(1.9);opacity:0}}.worklens-popup .leaflet-popup-content-wrapper{border-radius:20px;box-shadow:0 22px 55px rgba(15,23,42,.28)}.worklens-popup .leaflet-popup-content{margin:16px 18px}.worklens-popup .leaflet-popup-tip{box-shadow:3px 3px 8px rgba(15,23,42,.08)}.leaflet-control-zoom a{background:#0f172a;color:#e2e8f0;border-color:#334155}.leaflet-control-zoom a:hover{background:#1e293b;color:white}`}</style>
       <OverlayCard jobs={blrDeliveries} />
       <Legend />
-      <MapContainer center={BENGALURU_CENTER} zoom={11} scrollWheelZoom={false} zoomControl className="h-full w-full" aria-label="WorkLens job fairness map of Bengaluru">
-        <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
-        <JobMarkers jobs={mappedJobs} />
-        <Marker position={DRIVER_LOCATION} icon={DRIVER_ICON}>
-          <Popup className="worklens-popup" closeButton={false}><motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="px-1 py-1 text-xs font-bold text-slate-800">Current driver location</motion.div></Popup>
-        </Marker>
-      </MapContainer>
+      {isMapReady ? (
+        <MapContainer key="worklens-map" center={BENGALURU_CENTER} zoom={11} scrollWheelZoom={false} zoomControl className="h-full w-full" aria-label="WorkLens job fairness map of Bengaluru">
+          <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+          <JobMarkers jobs={mappedJobs} />
+          <Marker position={DRIVER_LOCATION} icon={DRIVER_ICON}>
+            <Popup className="worklens-popup" closeButton={false}><motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="px-1 py-1 text-xs font-bold text-slate-800">Current driver location</motion.div></Popup>
+          </Marker>
+        </MapContainer>
+      ) : (
+        <div className="h-full w-full bg-slate-900/60" />
+      )}
     </motion.section>
   );
 }
