@@ -2,10 +2,10 @@
 
 ### AI Companion for Fair Wages, Safer Work & Smarter Gig Working
 
-Team Name: BTwin
+##Team Name: BTwin
 
 
-Members: Brinda U | Bhumika U
+##Members: Brinda U | Bhumika U
 
 > **See the value of your work.**
 
