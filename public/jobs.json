@@ -1,0 +1,7 @@
+[
+  { "id": "1", "title": "Logo Design", "platform": "Fiverr", "payRate": 150, "payType": "fixed", "hoursWorked": 6, "expenses": 0, "date": "2024-01-15", "status": "completed", "fairnessScore": 82 },
+  { "id": "2", "title": "React Dashboard", "platform": "Upwork", "payRate": 45, "payType": "hourly", "hoursWorked": 24, "expenses": 12, "date": "2024-01-18", "status": "active", "fairnessScore": 91 },
+  { "id": "3", "title": "Content Writing", "platform": "Freelancer", "payRate": 0.05, "payType": "per-task", "hoursWorked": 8, "expenses": 0, "date": "2024-01-20", "status": "completed", "fairnessScore": 34 },
+  { "id": "4", "title": "SEO Audit", "platform": "Toptal", "payRate": 80, "payType": "hourly", "hoursWorked": 10, "expenses": 5, "date": "2024-01-22", "status": "pending", "fairnessScore": 88 },
+  { "id": "5", "title": "Mobile App UI", "platform": "Upwork", "payRate": 2200, "payType": "fixed", "hoursWorked": 40, "expenses": 20, "date": "2024-01-25", "status": "active", "fairnessScore": 76 }
+]
