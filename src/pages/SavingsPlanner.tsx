@@ -23,6 +23,12 @@ const fmt = (n: number) =>
     maximumFractionDigits: 0,
   }).format(Math.max(0, n));
 
+// Signed formatter that preserves negative values (shows -₹X)
+const fmtSigned = (n: number) => {
+  if (n < 0) return `-${fmt(Math.abs(n))}`;
+  return fmt(n);
+};
+
 const fmtCompact = (n: number) => {
   if (n >= 10_00_000) return `₹${(n / 10_00_000).toFixed(2)}L`;
   if (n >= 1_00_000)  return `₹${(n / 1_00_000).toFixed(1)}L`;
@@ -243,7 +249,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 function buildProjection(currentSavings: number, monthlySavings: number) {
   let balance = currentSavings;
   return MONTHS.map(month => {
-    balance = balance + Math.max(0, monthlySavings);
+    balance = balance + monthlySavings; // allow negative progression if caller passes positive/negative as needed
     return { month, balance: Math.round(balance) };
   });
 }
@@ -300,16 +306,31 @@ export default function SavingsPlanner() {
   const [currentSavings,setCurrentSavings]= useState(25000);
   const [goal,          setGoal]          = useState(200000);
   const [calculated,    setCalculated]    = useState(false);
+  // Additional inputs for new features
+  const [totalNetEarnings, setTotalNetEarnings] = useState(0); // total net earnings in sampled period
+  const [totalTrips, setTotalTrips] = useState(0);
+  const [workingDays, setWorkingDays] = useState(26);
+  const [extraTripsPerDay, setExtraTripsPerDay] = useState(0);
 
   // ── Derived values ──
   const totalExpenses  = expenses + fuel + vehicleEMI + maintenance;
-  const netSavings     = income - totalExpenses;
-  const savingsPct     = income > 0 ? Math.round((netSavings / income) * 100) : 0;
+
+  // average net earnings per trip (fallbacks handled below)
+  const avgNetPerTripRaw = totalTrips > 0 ? (totalNetEarnings / totalTrips) : 0;
+  const avgNetPerTrip = avgNetPerTripRaw > 0 ? avgNetPerTripRaw : Math.max(150, Math.round((income - totalExpenses) / Math.max(1, Math.floor(totalTrips || 20))));
+
+  // effective income accounts for the live-simulation extra trips per day
+  const simExtraIncome = Math.round(extraTripsPerDay * avgNetPerTrip * workingDays);
+  const effectiveIncome = income + simExtraIncome;
+
+  // Monthly balance = income - expenses (with simulation applied)
+  const monthlyBalance  = effectiveIncome - totalExpenses;
+  const savingsPct     = effectiveIncome > 0 ? Math.round((monthlyBalance / effectiveIncome) * 100) : 0;
   const remaining      = Math.max(0, goal - currentSavings);
-  const monthsToGoal   = netSavings > 0 ? Math.ceil(remaining / netSavings) : Infinity;
+  const monthsToGoal   = monthlyBalance > 0 ? Math.ceil(remaining / monthlyBalance) : Infinity;
 
   const completionDate = (() => {
-    if (netSavings <= 0 || monthsToGoal === Infinity) return 'Not achievable';
+    if (monthlyBalance <= 0 || monthsToGoal === Infinity) return 'Not achievable';
     const d = new Date();
     d.setMonth(d.getMonth() + monthsToGoal);
     return d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
@@ -317,18 +338,19 @@ export default function SavingsPlanner() {
 
   // Pie data
   const pieData = [
-    { name: 'Living Expenses', value: expenses,    pct: Math.round(expenses / income * 100),    fill: '#2E5BFF' },
-    { name: 'Fuel',            value: fuel,         pct: Math.round(fuel / income * 100),         fill: '#FC8019' },
-    { name: 'Vehicle EMI',     value: vehicleEMI,   pct: Math.round(vehicleEMI / income * 100),   fill: '#FF5B6E' },
-    { name: 'Maintenance',     value: maintenance,  pct: Math.round(maintenance / income * 100),  fill: '#FFB547' },
-    { name: 'Net Savings',     value: Math.max(0, netSavings), pct: Math.max(0, savingsPct),      fill: '#3DD598' },
+    { name: 'Living Expenses', value: expenses,    pct: effectiveIncome > 0 ? Math.round(expenses / effectiveIncome * 100) : 0,    fill: '#2E5BFF' },
+    { name: 'Fuel',            value: fuel,         pct: effectiveIncome > 0 ? Math.round(fuel / effectiveIncome * 100) : 0,         fill: '#FC8019' },
+    { name: 'Vehicle EMI',     value: vehicleEMI,   pct: effectiveIncome > 0 ? Math.round(vehicleEMI / effectiveIncome * 100) : 0,   fill: '#FF5B6E' },
+    { name: 'Maintenance',     value: maintenance,  pct: effectiveIncome > 0 ? Math.round(maintenance / effectiveIncome * 100) : 0,  fill: '#FFB547' },
+    { name: 'Net Savings',     value: Math.max(0, monthlyBalance), pct: effectiveIncome > 0 ? Math.max(0, savingsPct) : 0,      fill: '#3DD598' },
   ].filter(d => d.value > 0);
 
   // 12-month projection
-  const projection = buildProjection(currentSavings, netSavings);
+  const projection = buildProjection(currentSavings, monthlyBalance);
 
   // Suggestions
   const suggestions: SuggestionProps[] = [
+    // keep a few static suggestion cards but these will be replaced by AI-style insights below
     {
       icon: <PiggyBank size={16} />,
       color: '#2E5BFF', bg: '#EEF3FF',
@@ -337,39 +359,170 @@ export default function SavingsPlanner() {
       pct: 10,
       priority: 'high',
       why: '3–6 months of expenses for gig income security',
-      tip: `Target ₹${fmtCompact(expenses * 4)}. Park it in a high-interest savings account (SBI Savings Max, HDFC) or liquid mutual fund. Automate ₹${fmtCompact(Math.round(income * 0.10))} every month on salary day.`,
-    },
-    {
-      icon: <Bike size={16} />,
-      color: '#FC8019', bg: '#FFF4EA',
-      title: 'Bike Maintenance Fund',
-      amount: Math.round(income * 0.04),
-      pct: 4,
-      priority: 'medium',
-      why: 'Cover servicing, tyres, chain & brake pads quarterly',
-      tip: `Build up ₹${fmtCompact(Math.round(income * 0.04) * 3)} over 3 months. A major service costs ₹3,000–6,000. Tyre replacement ₹2,500–4,500. Having a dedicated fund means you never skip safety-critical repairs.`,
-    },
-    {
-      icon: <HeartPulse size={16} />,
-      color: '#FF5B6E', bg: '#FFF0F2',
-      title: 'Health Insurance',
-      amount: Math.round(income * 0.03),
-      pct: 3,
-      priority: 'high',
-      why: 'Gig workers have no employer health cover',
-      tip: `A ₹5L individual health plan costs ₹8,000–14,000/year (₹700–1,200/month). Consider Star Health, Niva Bupa, or ICICI Lombard. Also add a ₹10L super top-up for ₹3,000–5,000/year more.`,
-    },
-    {
-      icon: <ReceiptIndianRupee size={16} />,
-      color: '#1F2C8B', bg: '#EEF1FF',
-      title: 'Tax Savings (80C)',
-      amount: Math.round(income * 0.05),
-      pct: 5,
-      priority: 'medium',
-      why: 'Save up to ₹46,800 in tax via 80C deductions',
-      tip: `Max out ₹1.5L/year via PPF (safe, 7.1% p.a.), ELSS mutual funds (market-linked, lock-in 3 years), or NSC. Even ₹${fmtCompact(Math.round(income * 0.05))} monthly builds ₹${fmtCompact(Math.round(income * 0.05) * 12)} in 12 months — fully deductible.`,
+      tip: `Target ₹${fmtCompact(expenses * 4)}. Park it in a high-interest savings account or liquid mutual fund. Automate ₹${fmtCompact(Math.round(income * 0.10))} every month.`,
     },
   ];
+
+  // Simple local AI-simulated recommendations (placeholder for backend AI)
+  function generateAIRecommendations() {
+    const recs: SuggestionProps[] = [];
+    const deficit = monthlyBalance < 0 ? Math.abs(monthlyBalance) : 0;
+    if (deficit > 0) {
+      recs.push({
+        icon: <AlertTriangle size={16} />, color: '#FF5B6E', bg: '#FFF0F2',
+        title: 'Recover from Deficit', amount: deficit, pct: 0, priority: 'high',
+        why: `You are running a monthly deficit of ${fmt(deficit)}.`,
+        tip: `Increase trips during peak hours or cut discretionary spending. A temporary target: add 3 trips/day to close most of this gap.`,
+      });
+    }
+    // Expense share insights
+    if (effectiveIncome > 0) {
+      const fuelPct = Math.round(fuel / effectiveIncome * 100);
+      recs.push({
+        icon: <Fuel size={16} />, color: '#FC8019', bg: '#FFF4EA',
+        title: 'Fuel Insight', amount: fuel, pct: fuelPct, priority: 'medium',
+        why: `${fuelPct}% of income goes to fuel.`,
+        tip: `Reducing fuel by ₹800/month would improve cash flow by ${fmt(800)}.`,
+      });
+    }
+    // Trips-based suggestion
+    recs.push({
+      icon: <TrendingUp size={16} />, color: '#3DD598', bg: '#E8FAF3',
+      title: 'Trip Opportunities', amount: Math.round(avgNetPerTrip), pct: 0, priority: 'medium',
+      why: 'Small increases in trips can add up',
+      tip: `Completing approximately 3 extra trips during Bengaluru evening peak hours could increase monthly earnings by ${fmt(Math.round(3 * avgNetPerTrip * workingDays))}.`,
+    });
+    return recs;
+  }
+
+  // Goal tracker calculations
+  const tripsNeeded = avgNetPerTrip > 0 ? Math.ceil(remaining / avgNetPerTrip) : Infinity;
+  const avgTripsPerDay = workingDays > 0 ? (totalTrips / workingDays) : 0;
+  const estimatedDays = avgTripsPerDay > 0 ? Math.ceil(tripsNeeded / avgTripsPerDay) : Infinity;
+  const estimatedCompletionDate = Number.isFinite(estimatedDays)
+    ? new Date(Date.now() + estimatedDays * 24 * 60 * 60 * 1000).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })
+    : 'Not available';
+  const suggestedTripsPerDay = Number.isFinite(estimatedDays) && estimatedDays > 0
+    ? Math.max(0, Math.ceil((tripsNeeded / estimatedDays) - avgTripsPerDay))
+    : Math.max(0, Math.ceil(remaining / Math.max(1, avgNetPerTrip * workingDays)));
+
+  // Recovery plan modal state
+  const [showRecoveryModal, setShowRecoveryModal] = useState(false);
+  const [recoveryPlan, setRecoveryPlan] = useState<string>('');
+  const [recoveryLoading, setRecoveryLoading] = useState(false);
+  const [recoveryError, setRecoveryError] = useState<string | null>(null);
+
+  // Helper: build the payload summary
+  function buildFinancialSummary() {
+    return `Monthly Income: ${fmt(effectiveIncome)}\nLiving Expenses: ${fmt(expenses)}\nFuel: ${fmt(fuel)}\nVehicle EMI: ${fmt(vehicleEMI)}\nMaintenance: ${fmt(maintenance)}\nCurrent Savings: ${fmt(currentSavings)}\nGoal: ${fmt(goal)}\nMonthly Balance: ${fmtSigned(monthlyBalance)}\nAvg Net / Trip: ${fmt(Math.round(avgNetPerTrip))}\nAvg Trips / Day: ${avgTripsPerDay.toFixed(1)}`;
+  }
+
+  async function fetchRecoveryFromBackend(payload: any) {
+    try {
+      const res = await fetch('/api/ai/recovery', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`Backend AI request failed: ${res.status}`);
+      const data = await res.json();
+      return data.plan || data.text || JSON.stringify(data);
+    } catch (e) {
+      throw e;
+    }
+  }
+
+  async function fetchRecoveryFromOpenAI(payload: any) {
+    const key = (import.meta as any).env?.VITE_OPENAI_KEY;
+    if (!key) throw new Error('No OpenAI key');
+    const systemPrompt = `You are WorkLens AI, a financial coach for gig workers in Bengaluru.\n\nAnalyze the worker's finances.\nExplain why the user is in deficit.\nSuggest realistic ways to improve earnings.\nRecommend reducing unnecessary expenses.\nEstimate how many extra trips per day are required.\nMention Bengaluru peak hours.\nKeep the response under 200 words.\nBe supportive and practical.`;
+    const userMsg = `Financial summary:\n${buildFinancialSummary()}`;
+    const body = {
+      model: 'gpt-4o-mini',
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userMsg },
+      ],
+      max_tokens: 350,
+      temperature: 0.7,
+    };
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error('OpenAI request failed');
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content || JSON.stringify(data);
+  }
+
+  // Rule-based recovery fallback
+  function generateRuleBasedPlan() {
+    const deficit = monthlyBalance < 0 ? Math.abs(monthlyBalance) : 0;
+    const extraTripsPerMonth = avgNetPerTrip > 0 ? Math.ceil(deficit / avgNetPerTrip) : 0;
+    const extraPerDay = workingDays > 0 ? Math.ceil(extraTripsPerMonth / workingDays) : Math.ceil(extraTripsPerMonth / 26);
+    const estMonthlyImprovement = extraPerDay * avgNetPerTrip * workingDays;
+    const monthsToRecover = estMonthlyImprovement > 0 ? Math.ceil(deficit / estMonthlyImprovement) : Infinity;
+
+    return `Current summary:\n${buildFinancialSummary()}\n\nRecovery Steps:\n1) Increase trips by ${extraPerDay} trips/day (focus on Bengaluru peak hours: 6–9 AM, 12–2 PM, 6–10 PM).\n2) Reduce fuel by ₹800–1,200/month and cut discretionary spending.\n3) Consider short-term peak-hour shifts and pooling rides.\n\nEstimated Monthly Improvement: ${fmt(Math.round(estMonthlyImprovement))}\nEstimated Recovery Time: ${Number.isFinite(monthsToRecover) ? monthsToRecover + ' months' : 'N/A'}`;
+  }
+
+  async function generateRecoveryPlan() {
+    setRecoveryLoading(true);
+    setRecoveryError(null);
+    setRecoveryPlan('');
+    const payload = { summary: buildFinancialSummary(), monthlyBalance, income: effectiveIncome, expenses: totalExpenses, goal, avgNetPerTrip, avgTripsPerDay };
+    try {
+      // Try backend first
+      try {
+        const plan = await fetchRecoveryFromBackend(payload);
+        setRecoveryPlan(plan);
+        setRecoveryLoading(false);
+        return;
+      } catch (e) {
+        // fallback to OpenAI client-side if key present
+      }
+      try {
+        const plan = await fetchRecoveryFromOpenAI(payload);
+        setRecoveryPlan(plan);
+        setRecoveryLoading(false);
+        return;
+      } catch (e) {
+        // final fallback
+      }
+      const plan = generateRuleBasedPlan();
+      setRecoveryPlan(plan);
+      setRecoveryLoading(false);
+    } catch (e: any) {
+      setRecoveryError(e.message || String(e));
+      setRecoveryLoading(false);
+    }
+  }
+
+  function openRecoveryModal() {
+    setShowRecoveryModal(true);
+    generateRecoveryPlan();
+  }
+
+  function closeRecoveryModal() {
+    setShowRecoveryModal(false);
+    setRecoveryPlan('');
+    setRecoveryError(null);
+  }
+
+  function copyPlanToClipboard() {
+    if (!recoveryPlan) return;
+    navigator.clipboard.writeText(recoveryPlan);
+  }
+
+  function downloadPlanPDF() {
+    // open printable window and call print — user can save as PDF
+    const html = `<html><head><title>WorkLens Recovery Plan</title></head><body><pre style="font-family: Inter, system-ui, sans-serif; white-space: pre-wrap;">${recoveryPlan}</pre></body></html>`;
+    const w = window.open('', '_blank');
+    if (!w) return;
+    w.document.write(html);
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 300);
+  }
 
   return (
     <motion.div
@@ -389,6 +542,30 @@ export default function SavingsPlanner() {
           <span className="text-[11.5px] font-semibold text-ink">Indian Rupee (₹)</span>
         </div>
       </motion.div>
+
+      {/* Deficit banner placed directly under the page title */}
+      {monthlyBalance < 0 && (
+        <motion.div variants={fadeUp} className="mb-4">
+          <div className="flex items-start gap-3 bg-danger-light border border-danger-muted rounded-2xl p-4">
+            <AlertTriangle size={18} className="text-danger flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-[13.5px] font-bold text-ink">⚠ Monthly Deficit Detected</p>
+              <p className="text-[12.5px] text-ink-secondary mt-1 leading-relaxed">
+                You're spending {fmt(Math.abs(monthlyBalance))} more than you earn every month.
+                Your savings forecast has been paused until your income exceeds your expenses.
+              </p>
+            </div>
+            <div className="ml-auto flex items-center gap-2">
+              <motion.button
+                onClick={() => openRecoveryModal()}
+                className="bg-white border border-danger-muted text-danger-dark px-3 py-1.5 rounded-full font-bold"
+              >
+                View AI Recovery Plan
+              </motion.button>
+            </div>
+          </div>
+        </motion.div>
+      )}
 
       <div className="grid xl:grid-cols-3 gap-6">
         {/* ── Left column: Input form ── */}
@@ -492,16 +669,18 @@ export default function SavingsPlanner() {
                 </div>
               </div>
 
-              {/* Calculate button */}
+              {/* Smart button only — inputs moved to Goal Progress (what-if) card */}
+
+              {/* Calculate / AI button (Smart Button) */}
               <motion.button
                 whileHover={{ scale: 1.02, boxShadow: '0 8px 28px rgba(46,91,255,0.30)' }}
                 whileTap={{ scale: 0.97 }}
-                onClick={() => setCalculated(true)}
+                onClick={() => openRecoveryModal()}
                 className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl text-white text-[14px] font-bold transition-all mt-1"
                 style={{ background: 'linear-gradient(135deg, #1F2C8B 0%, #2E5BFF 100%)' }}
               >
                 <Calculator size={16} />
-                Calculate Savings Plan
+                {monthlyBalance > 0 ? 'Generate AI Savings Plan' : 'Get AI Recovery Plan'}
               </motion.button>
             </div>
           </div>
@@ -512,14 +691,14 @@ export default function SavingsPlanner() {
           {/* ── Result cards ── */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <ResultCard
-              label="Net Monthly Savings"
-              value={fmt(Math.max(0, netSavings))}
-              sub={netSavings < 0 ? `Deficit of ${fmt(Math.abs(netSavings))}` : 'After all expenses'}
+              label="Monthly Balance"
+              value={fmtSigned(monthlyBalance)}
+              sub={monthlyBalance < 0 ? 'Monthly Deficit' : 'After all expenses'}
               icon={<TrendingUp size={14} />}
-              color={netSavings >= 0 ? '#3DD598' : '#FF5B6E'}
-              bg={netSavings >= 0 ? '#E8FAF3' : '#FFF0F2'}
-              delta={netSavings >= 0 ? 'Healthy surplus' : 'Reduce expenses'}
-              deltaUp={netSavings >= 0}
+              color={monthlyBalance >= 0 ? '#3DD598' : '#FF5B6E'}
+              bg={monthlyBalance >= 0 ? '#E8FAF3' : '#FFF0F2'}
+              delta={monthlyBalance >= 0 ? 'Healthy surplus' : 'Monthly deficit'}
+              deltaUp={monthlyBalance >= 0}
             />
             <ResultCard
               label="Savings Rate"
@@ -531,8 +710,8 @@ export default function SavingsPlanner() {
             />
             <ResultCard
               label="Goal Completion"
-              value={monthsToGoal === Infinity ? '—' : `${monthsToGoal} mo`}
-              sub={completionDate}
+              value={monthlyBalance <= 0 ? 'Goal Paused' : (monthsToGoal === Infinity ? '—' : `${monthsToGoal} mo`)}
+              sub={monthlyBalance <= 0 ? 'Your current monthly balance is negative. Increase income or reduce expenses to continue saving.' : completionDate}
               icon={<Calendar size={14} />}
               color="#2E5BFF"
               bg="#EEF3FF"
@@ -595,47 +774,150 @@ export default function SavingsPlanner() {
               <div className="flex items-center gap-2 mb-3">
                 <span className="w-4 h-0.5 rounded-full" style={{ background: '#1F2C8B' }} />
                 <span className="text-[11px] text-ink-muted">Goal: {fmt(goal)}</span>
-                {netSavings > 0 && monthsToGoal <= 12 && (
+                {monthlyBalance > 0 && monthsToGoal <= 12 && (
                   <span className="ml-auto text-[10px] font-bold text-success-dark bg-success-light px-2 py-0.5 rounded-full border border-success-muted">
                     ✓ Achievable!
                   </span>
                 )}
               </div>
-
-              <ResponsiveContainer width="100%" height={180}>
-                <AreaChart data={projection} margin={{ top: 4, right: 4, bottom: 0, left: -16 }}>
-                  <defs>
-                    <linearGradient id="gSav" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%"  stopColor="#3DD598" stopOpacity={0.18} />
-                      <stop offset="95%" stopColor="#3DD598" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EEF2F9" vertical={false} />
-                  <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#8A94B0' }} axisLine={false} tickLine={false} />
-                  <YAxis
-                    tick={{ fontSize: 10, fill: '#8A94B0' }}
-                    axisLine={false} tickLine={false}
-                    tickFormatter={v => fmtCompact(v)}
-                  />
-                  <Tooltip
-                    formatter={(v: any) => [fmt(v), 'Savings']}
-                    contentStyle={{
-                      background: 'white', border: '1px solid #E8EDF5',
-                      borderRadius: 12, fontSize: 12, boxShadow: '0 4px 16px rgba(31,44,139,0.08)',
-                    }}
-                  />
-                  <Area
-                    type="monotone" dataKey="balance" name="Balance"
-                    stroke="#3DD598" strokeWidth={2.5}
-                    fill="url(#gSav)"
-                    dot={false}
-                    activeDot={{ r: 4, fill: '#3DD598' }}
-                    animationDuration={900}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+              {monthlyBalance <= 0 ? (
+                <div className="flex items-center justify-center p-6 rounded-lg border border-surface-border bg-surface-card">
+                  <div className="text-center">
+                    <p className="text-[14px] font-bold text-ink mb-2">Savings Projection Unavailable</p>
+                    <p className="text-[12px] text-ink-muted">We cannot estimate savings because your monthly balance is currently negative. Reduce expenses or increase earnings to generate a projection.</p>
+                  </div>
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height={180}>
+                  <AreaChart data={projection} margin={{ top: 4, right: 4, bottom: 0, left: -16 }}>
+                    <defs>
+                      <linearGradient id="gSav" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%"  stopColor="#3DD598" stopOpacity={0.18} />
+                        <stop offset="95%" stopColor="#3DD598" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#EEF2F9" vertical={false} />
+                    <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#8A94B0' }} axisLine={false} tickLine={false} />
+                    <YAxis
+                      tick={{ fontSize: 10, fill: '#8A94B0' }}
+                      axisLine={false} tickLine={false}
+                      tickFormatter={v => fmtCompact(v)}
+                    />
+                    <Tooltip
+                      formatter={(v: any) => [fmt(v), 'Savings']}
+                      contentStyle={{
+                        background: 'white', border: '1px solid #E8EDF5',
+                        borderRadius: 12, fontSize: 12, boxShadow: '0 4px 16px rgba(31,44,139,0.08)',
+                      }}
+                    />
+                    <Area
+                      type="monotone" dataKey="balance" name="Balance"
+                      stroke="#3DD598" strokeWidth={2.5}
+                      fill="url(#gSav)"
+                      dot={false}
+                      activeDot={{ r: 4, fill: '#3DD598' }}
+                      animationDuration={900}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              )}
             </motion.div>
           </div>
+
+          {/* Goal Progress (premium AI goal tracker) */}
+          <motion.div variants={fadeUp} className="bg-surface-card rounded-3xl border border-surface-border p-5 shadow-card hover:shadow-card-hover transition-all">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h3 className="text-[18px] font-bold text-ink">🎯 Goal Progress</h3>
+                <p className="text-[12px] text-ink-muted mt-0.5">AI goal tracker — target, progress and completion forecast</p>
+              </div>
+            </div>
+
+            {monthlyBalance <= 0 ? (
+              <div className="p-4 rounded-xl bg-danger-50 border border-danger-muted">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle size={22} className="text-danger flex-shrink-0" />
+                  <div>
+                    <p className="text-[15px] font-bold text-ink">⚠ Recovery Mode</p>
+                    <p className="text-[13px] text-ink-muted mt-1">You are currently running a monthly deficit. Goal calculations are paused until your monthly balance becomes positive.</p>
+                    <ul className="mt-3 text-[13px] list-inside list-disc text-ink-muted">
+                      <li>Increase average daily trips (work peak hours)</li>
+                      <li>Work during Bengaluru peak hours</li>
+                      <li>Reduce unnecessary expenses</li>
+                      <li>Lower fuel costs</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="grid sm:grid-cols-3 gap-4">
+                  <div>
+                    <p className="text-[12px] text-ink-muted">Goal Amount</p>
+                    <p className="text-[20px] font-extrabold text-ink">{fmt(goal)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[12px] text-ink-muted">Current Savings</p>
+                    <p className="text-[20px] font-extrabold text-ink">{fmt(currentSavings)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[12px] text-ink-muted">Remaining Amount</p>
+                    <p className="text-[20px] font-extrabold text-ink">{fmt(remaining)}</p>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <p className="text-[12px] text-ink-muted">Progress</p>
+                  <div className="w-full bg-surface-raised h-3 rounded-full overflow-hidden mt-2">
+                    <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.round((currentSavings / goal) * 100))}%`, background: 'linear-gradient(90deg,#1F2C8B,#2E5BFF)' }} />
+                  </div>
+                  <p className="text-[13px] font-bold text-ink mt-2">{Math.round((currentSavings / goal) * 100)}%</p>
+                </div>
+
+                <div className="grid sm:grid-cols-3 gap-4 mt-4">
+                  <div>
+                    <p className="text-[12px] text-ink-muted">Trips Needed</p>
+                    <p className="text-[18px] font-bold text-ink">{Number.isFinite(tripsNeeded) ? tripsNeeded : '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-[12px] text-ink-muted">Estimated Working Days</p>
+                    <p className="text-[18px] font-bold text-ink">{Number.isFinite(estimatedDays) ? estimatedDays : '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-[12px] text-ink-muted">Suggested Daily Target</p>
+                    <p className="text-[18px] font-bold text-ink">{suggestedTripsPerDay} Trips / Day</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between mt-4">
+                  <div>
+                    <p className="text-[12px] text-ink-muted">Estimated Completion Date</p>
+                    <p className="text-[16px] font-bold text-ink">{estimatedCompletionDate}</p>
+                  </div>
+                  <div className="text-right">
+                    {/* What-If Simulator slider moved here */}
+                    <p className="text-[12px] text-ink-muted">🚀 What If I Work More?</p>
+                    <div className="mt-2">
+                      <input type="range" min={0} max={5} value={extraTripsPerDay} onChange={e => setExtraTripsPerDay(Number(e.target.value))} />
+                      <div className="text-[12px] text-ink-muted mt-1">Extra Trips Per Day: +{extraTripsPerDay}</div>
+                      <div className="text-[13px] text-ink mt-2">{extraTripsPerDay > 0 ? `+${extraTripsPerDay} trip/day → Reach your goal ${Math.max(0, (estimatedDays - Math.ceil(tripsNeeded / (avgTripsPerDay + extraTripsPerDay))))} days sooner` : 'No extra trips selected'}</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* AI Insight */}
+                <div className="mt-4 p-3 rounded-lg bg-gradient-to-r from-brand-50 to-accent-light border border-brand-100">
+                  <p className="text-[13px] font-bold">🤖 WorkLens AI</p>
+                  <p className="text-[13px] text-ink-muted mt-2">
+                    At your current pace, you'll reach your {fmt(goal)} goal in approximately {Number.isFinite(estimatedDays) ? estimatedDays : '—'} working days.
+                    {extraTripsPerDay > 0 && (
+                      <span> Completing just {extraTripsPerDay} additional trips per day could help you achieve your goal nearly {Math.max(0, (estimatedDays - Math.ceil(tripsNeeded / (avgTripsPerDay + extraTripsPerDay))))} days earlier.</span>
+                    )}
+                  </p>
+                </div>
+              </div>
+            )}
+          </motion.div>
 
           {/* ── AI Suggestions ── */}
           <motion.div variants={fadeUp}>
@@ -651,15 +933,15 @@ export default function SavingsPlanner() {
             </div>
 
             <div className="grid sm:grid-cols-2 gap-3">
-              {suggestions.map(s => (
+              {generateAIRecommendations().map(s => (
                 <SuggestionCard key={s.title} {...s} />
               ))}
             </div>
           </motion.div>
 
-          {/* ── Deficit warning ── */}
+          {/* ── Dynamic status banners ── */}
           <AnimatePresence>
-            {netSavings < 0 && (
+            {monthlyBalance < 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -668,16 +950,16 @@ export default function SavingsPlanner() {
               >
                 <AlertTriangle size={18} className="text-danger flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-[13.5px] font-bold text-ink">Monthly deficit of {fmt(Math.abs(netSavings))}</p>
+                  <p className="text-[13.5px] font-bold text-ink">Monthly deficit of {fmt(Math.abs(monthlyBalance))}</p>
                   <p className="text-[12.5px] text-ink-secondary mt-1 leading-relaxed">
-                    Your expenses exceed your income by {fmt(Math.abs(netSavings))} this month.
+                    Your expenses exceed your income by {fmt(Math.abs(monthlyBalance))} this month.
                     Consider reducing living expenses or fuel costs, or increasing trips during peak hours
                     (6–9 AM, 12–2 PM, 6–10 PM) to boost earnings.
                   </p>
                 </div>
               </motion.div>
             )}
-            {netSavings >= 0 && calculated && (
+            {monthlyBalance >= 0 && calculated && (
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -687,17 +969,61 @@ export default function SavingsPlanner() {
                 <CheckCircle2 size={18} className="text-success-dark flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="text-[13.5px] font-bold text-ink">
-                    Great — saving {fmt(netSavings)} every month!
+                    Great — monthly balance {fmtSigned(monthlyBalance)}!
                   </p>
                   <p className="text-[12.5px] text-ink-secondary mt-1 leading-relaxed">
-                    At this rate you'll reach your{' '}
-                    <span className="font-bold text-ink">{fmt(goal)}</span> goal by{' '}
-                    <span className="font-bold text-ink">{completionDate}</span>.
+                    At this rate you'll reach your <span className="font-bold text-ink">{fmt(goal)}</span> goal by <span className="font-bold text-ink">{completionDate}</span>.
                     {savingsPct >= 20
                       ? ' Your savings rate is excellent — consider investing the surplus in mutual funds.'
                       : ' Try to increase your savings rate to 20%+ by reducing discretionary spending.'}
                   </p>
                 </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          {/* Recovery Plan Modal */}
+          <AnimatePresence>
+            {showRecoveryModal && (
+              <motion.div
+                key="recovery-modal"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-50 flex items-center justify-center"
+              >
+                <div className="absolute inset-0 bg-black/40" onClick={closeRecoveryModal} />
+                <motion.div
+                  initial={{ y: 20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: 20, opacity: 0 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+                  className="relative max-w-2xl w-full mx-4 bg-white rounded-2xl shadow-2xl border border-surface-border p-6"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="text-[16px] font-bold">AI Recovery Plan</h3>
+                      <p className="text-[12px] text-ink-muted mt-1">WorkLens AI — recovery suggestions for Bengaluru gig workers</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button onClick={copyPlanToClipboard} className="text-sm px-3 py-1 rounded-full border">Copy Plan</button>
+                      <button onClick={downloadPlanPDF} className="text-sm px-3 py-1 rounded-full border">Download PDF</button>
+                      <button onClick={closeRecoveryModal} className="text-sm px-3 py-1 rounded-full border">Close</button>
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    {recoveryLoading ? (
+                      <div className="flex items-center gap-2">
+                        <div className="h-3 w-3 rounded-full animate-pulse bg-brand-500" />
+                        <p className="text-sm text-ink-muted">Generating recovery plan…</p>
+                      </div>
+                    ) : recoveryError ? (
+                      <div className="text-sm text-danger">Error: {recoveryError}</div>
+                    ) : (
+                      <pre className="whitespace-pre-wrap text-sm text-ink mt-2">{recoveryPlan || 'No plan available.'}</pre>
+                    )}
+                  </div>
+                </motion.div>
               </motion.div>
             )}
           </AnimatePresence>
