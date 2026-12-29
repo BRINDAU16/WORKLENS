@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -97,7 +98,7 @@ COST IMPACT
 ─────────────────────────────────────
 Fuel cost        : ${formatINR(cost.fuelCost)}
 Vehicle wear     : ${formatINR(cost.vehicleCost)}
-Net earnings     : ${formatINR(cost.netEarnings)}${cost.netEarnings < 0 ? ' ⚠ NEGATIVE — this trip resulted in a loss' : ''}
+Net earnings     : ${formatINR(cost.netEarnings)}${cost.netEarnings < 0 ? ' NEGATIVE — this trip resulted in a loss' : ''}
 
 ─────────────────────────────────────
 ISSUES IDENTIFIED
@@ -141,14 +142,14 @@ function TripCard({ trip, selected, onClick }: { trip: BLRDelivery; selected: bo
   const diff = trip.fare - trip.expectedFare;
   return (
     <button onClick={onClick}
-      className={`w-full text-left p-3 rounded-xl border transition-all text-xs
+      className={`w-full text-left p-3 rounded-xl border transition-all text-sm
         ${selected ? 'border-brand-400 bg-brand-50 shadow-sm' : 'border-surface-border bg-surface-card hover:border-brand-200 hover:bg-surface-raised'}`}>
       <div className="flex items-center justify-between mb-1.5">
-        <span className="px-2 py-0.5 rounded-full text-white text-[10px] font-bold"
+        <span className="px-2 py-0.5 rounded-full text-white text-sm font-bold"
           style={{ backgroundColor: PLATFORM_COLORS[trip.platform] }}>
           {trip.platform}
         </span>
-        <span className={`font-semibold text-[11px] ${diff < 0 ? 'text-danger-dark' : 'text-success-dark'}`}>
+        <span className={`font-semibold text-[13px] ${diff < 0 ? 'text-danger-dark' : 'text-success-dark'}`}>
           {diff < 0 ? `−${formatINR(Math.abs(diff))}` : `+${formatINR(diff)}`}
         </span>
       </div>
@@ -164,8 +165,13 @@ const underpaidTrips = blrDeliveries
   .sort((a, b) => (a.fare - a.expectedFare) - (b.fare - b.expectedFare)) // worst first
   .slice(0, 12);
 
+const findTrip = (id?: string) => blrDeliveries.find(d => d.id === id);
+
 export default function ComplaintGenerator() {
-  const [selectedTrip, setSelectedTrip]   = useState<BLRDelivery>(underpaidTrips[0]);
+  const location = useLocation();
+  const [selectedTrip, setSelectedTrip]   = useState<BLRDelivery>(
+    () => findTrip((location.state as { tripId?: string } | null)?.tripId) ?? underpaidTrips[0],
+  );
   const [issue, setIssue]                 = useState<IssueType>('Fare Underpayment');
   const [workerName, setWorkerName]       = useState('');
   const [extraDetails, setExtraDetails]   = useState('');
@@ -175,7 +181,7 @@ export default function ComplaintGenerator() {
   const [platformFilter, setPlatformFilter] = useState<BLRPlatform | 'All'>('All');
 
   const filteredTrips = platformFilter === 'All'
-    ? underpaidTrips
+    ? (underpaidTrips.some(t => t.id === selectedTrip.id) ? underpaidTrips : [selectedTrip, ...underpaidTrips])
     : underpaidTrips.filter(t => t.platform === platformFilter);
 
   const generate = useCallback(async () => {
@@ -207,10 +213,10 @@ export default function ComplaintGenerator() {
   const support = PLATFORM_SUPPORT[selectedTrip.platform];
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="px-5 py-5 lg:px-6">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="page-wrap">
       <PageHeader
-        title="Complaint Generator"
-        subtitle="Generate professional fare dispute letters for Bengaluru gig platforms."
+        title="Write a complaint"
+        subtitle="Pick a trip and we’ll draft a letter you can send to the platform."
       />
 
       <div className="grid xl:grid-cols-5 gap-5">
@@ -225,9 +231,9 @@ export default function ComplaintGenerator() {
             <div className="flex gap-1.5 flex-wrap mb-3">
               {(['All', 'Swiggy', 'Zomato', 'Uber', 'Ola', 'Rapido'] as const).map(p => (
                 <button key={p} onClick={() => setPlatformFilter(p)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all
+                  className={`px-2.5 py-1 rounded-lg text-[13px] font-semibold transition-all
                     ${platformFilter === p ? 'text-white shadow-sm' : 'bg-surface-raised text-ink-secondary hover:bg-surface-muted'}`}
-                  style={platformFilter === p && p !== 'All' ? { backgroundColor: PLATFORM_COLORS[p] } : platformFilter === p ? { backgroundColor: '#1F2C8B', color: '#fff' } : {}}>
+                  style={platformFilter === p && p !== 'All' ? { backgroundColor: PLATFORM_COLORS[p] } : platformFilter === p ? { backgroundColor: '#1c2db0', color: '#fff' } : {}}>
                   {p}
                 </button>
               ))}
@@ -235,7 +241,7 @@ export default function ComplaintGenerator() {
 
             <div className="space-y-2 max-h-64 overflow-y-auto pr-0.5">
               {filteredTrips.length === 0
-                ? <p className="text-xs text-ink-muted text-center py-6">No underpaid trips for this platform.</p>
+                ? <p className="text-sm text-ink-muted text-center py-6">No underpaid trips for this platform.</p>
                 : filteredTrips.map(trip => (
                   <TripCard key={trip.id} trip={trip} selected={selectedTrip.id === trip.id} onClick={() => setSelectedTrip(trip)} />
                 ))
@@ -258,16 +264,16 @@ export default function ComplaintGenerator() {
                 <div key={label} className={`p-2.5 rounded-xl bg-surface-raised ${full ? 'col-span-2' : ''}`}>
                   <div className="flex items-center gap-1.5 mb-0.5">
                     <Icon size={11} className={alert ? 'text-danger' : 'text-ink-muted'} />
-                    <span className="text-[10px] text-ink-muted font-semibold uppercase tracking-wide">{label}</span>
+                    <span className="text-sm text-ink-muted font-semibold">{label}</span>
                   </div>
-                  <p className={`text-xs font-semibold truncate ${alert ? 'text-danger-dark' : 'text-ink'}`}>{value}</p>
+                  <p className={`text-sm font-semibold truncate ${alert ? 'text-danger-dark' : 'text-ink'}`}>{value}</p>
                 </div>
               ))}
             </div>
             <div className="mt-2 p-2.5 rounded-xl bg-surface-raised">
-              <p className="text-[10px] text-ink-muted font-semibold uppercase tracking-wide mb-0.5">Send To</p>
-              <p className="text-xs text-ink font-medium">{support.to}</p>
-              <p className="text-[11px] text-ink-muted mt-0.5">{support.portal}</p>
+              <p className="text-sm text-ink-muted font-semibold mb-0.5">Send To</p>
+              <p className="text-sm text-ink font-medium">{support.to}</p>
+              <p className="text-[13px] text-ink-muted mt-0.5">{support.portal}</p>
             </div>
           </Card>
 
@@ -276,7 +282,7 @@ export default function ComplaintGenerator() {
             <p className="label-xs mb-3">Letter Options</p>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">Issue Type</label>
+                <label className="block text-sm font-semibold text-ink-secondary mb-1.5">Issue Type</label>
                 <div className="relative">
                   <select className="input appearance-none pr-8 text-sm"
                     value={issue} onChange={e => setIssue(e.target.value as IssueType)}>
@@ -286,12 +292,12 @@ export default function ComplaintGenerator() {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">Your Name</label>
+                <label className="block text-sm font-semibold text-ink-secondary mb-1.5">Your Name</label>
                 <input className="input text-sm" placeholder="e.g. Demo User"
                   value={workerName} onChange={e => setWorkerName(e.target.value)} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                <label className="block text-sm font-semibold text-ink-secondary mb-1.5">
                   Additional Details <span className="text-ink-muted font-normal">(optional)</span>
                 </label>
                 <textarea className="input resize-none text-sm" rows={3}
@@ -322,21 +328,21 @@ export default function ComplaintGenerator() {
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-ink">{selectedTrip.platform} Complaint Letter</p>
-                        <p className="text-xs text-ink-muted">{selectedTrip.orderId} · {selectedTrip.date}</p>
+                        <p className="text-sm text-ink-muted">{selectedTrip.orderId} · {selectedTrip.date}</p>
                       </div>
                     </div>
                     <div className="flex gap-2">
                       <button onClick={generate}
-                        className="btn-ghost text-xs flex items-center gap-1.5 px-2.5 py-1.5">
+                        className="btn-ghost text-sm flex items-center gap-1.5 px-2.5 py-1.5">
                         <RefreshCw size={12} /> Regenerate
                       </button>
                       <button onClick={copy}
-                        className={`btn-secondary text-xs flex items-center gap-1.5 px-2.5 py-1.5 ${copied ? 'text-success-dark border-success-muted' : ''}`}>
+                        className={`btn-secondary text-sm flex items-center gap-1.5 px-2.5 py-1.5 ${copied ? 'text-success-dark border-success-muted' : ''}`}>
                         {copied ? <CheckCheck size={12} /> : <Copy size={12} />}
                         {copied ? 'Copied!' : 'Copy'}
                       </button>
                       <button onClick={download}
-                        className="btn-primary text-xs flex items-center gap-1.5 px-2.5 py-1.5">
+                        className="btn-primary text-sm flex items-center gap-1.5 px-2.5 py-1.5">
                         <Download size={12} /> Download
                       </button>
                     </div>
@@ -345,7 +351,7 @@ export default function ComplaintGenerator() {
                   {/* Shortfall badge */}
                   <div className="flex items-center gap-3 p-3 rounded-xl bg-danger-light border border-danger-muted mb-4">
                     <AlertTriangle size={15} className="text-danger flex-shrink-0" />
-                    <div className="text-xs">
+                    <div className="text-sm">
                       <span className="font-semibold text-danger-dark">Shortfall: {formatINR(diff)}</span>
                       <span className="text-ink-muted ml-2">({fare.underpaymentPct.toFixed(1)}% below expected · {PEAK_LABELS[peak]})</span>
                     </div>
@@ -353,13 +359,13 @@ export default function ComplaintGenerator() {
 
                   {/* Letter body */}
                   <div className="flex-1 bg-surface-raised rounded-xl p-5 overflow-y-auto max-h-[60vh] border border-surface-border">
-                    <pre className="text-xs text-ink leading-relaxed whitespace-pre-wrap font-sans">{letter}</pre>
+                    <pre className="text-sm text-ink leading-relaxed whitespace-pre-wrap font-sans">{letter}</pre>
                   </div>
 
                   {/* Footer note */}
                   <div className="mt-3 flex items-start gap-2 p-3 bg-warn-light rounded-xl border border-warn-muted">
                     <AlertTriangle size={13} className="text-warn-dark flex-shrink-0 mt-0.5" />
-                    <p className="text-xs text-warn-dark">
+                    <p className="text-sm text-warn-dark">
                       Review before sending. Replace <strong>[Your Full Name]</strong> with your actual name and attach your trip screenshot as evidence.
                     </p>
                   </div>
@@ -373,7 +379,7 @@ export default function ComplaintGenerator() {
                     <FileText size={36} className="text-ink-faint" />
                   </div>
                   <p className="text-sm font-semibold text-ink-secondary">Select a trip and click Generate</p>
-                  <p className="text-xs text-ink-muted mt-1">
+                  <p className="text-sm text-ink-muted mt-1">
                     {underpaidTrips.length} underpaid trips found · worst shortfall {formatINR(Math.abs(underpaidTrips[0].fare - underpaidTrips[0].expectedFare))}
                   </p>
                 </div>

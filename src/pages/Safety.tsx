@@ -36,7 +36,7 @@ function FatigueMeter({ score }: { score: number }) {
   const circumference = Math.PI * r; // half circle
   const offset = circumference * (1 - clamped / 100);
 
-  const color = clamped <= 40 ? '#3DD598' : clamped <= 70 ? '#FFB547' : '#FF5B6E';
+  const color = clamped <= 40 ? '#12875a' : clamped <= 70 ? '#b86e00' : '#d93a1c';
   const trackColor = clamped <= 40 ? '#d1fae5' : clamped <= 70 ? '#fef3c7' : '#fee2e2';
 
   return (
@@ -72,12 +72,12 @@ function FatigueMeter({ score }: { score: number }) {
           key={score}
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="text-4xl font-bold tracking-tight"
+          className="text-4xl font-bold"
           style={{ color }}
         >
           {clamped}
         </motion.span>
-        <span className="text-xs text-ink-muted mt-0.5">/ 100</span>
+        <span className="text-sm text-ink-muted mt-0.5">/ 100</span>
       </div>
     </div>
   );
@@ -85,35 +85,17 @@ function FatigueMeter({ score }: { score: number }) {
 
 // ── Slider input ──────────────────────────────────────────────────────────────
 function SliderField({
-  label, value, min, max, step = 1, unit, onChange, color = '#2E5BFF',
+  label, value, min, max, step = 1, unit, onChange,
 }: {
   label: string; value: number; min: number; max: number;
-  step?: number; unit: string; onChange: (v: number) => void; color?: string;
+  step?: number; unit: string; onChange: (v: number) => void;
 }) {
-  const pct = ((value - min) / (max - min)) * 100;
+  const id = `fatigue-${label.toLowerCase().replace(/\W+/g, '-')}`;
   return (
     <div>
-      <div className="flex justify-between items-center mb-1.5">
-        <label className="text-xs font-semibold text-ink-secondary">{label}</label>
-        <span className="text-xs font-bold text-ink tabular-nums">{value}{unit}</span>
-      </div>
-      <div className="relative h-1.5 bg-surface-muted rounded-full">
-        <motion.div
-          className="absolute h-full rounded-full"
-          style={{ width: `${pct}%`, backgroundColor: color }}
-          animate={{ width: `${pct}%` }}
-          transition={{ duration: 0.15 }}
-        />
-      </div>
-      <input type="range" min={min} max={max} step={step} value={value}
-        onChange={e => onChange(Number(e.target.value))}
-        className="w-full mt-1 h-1.5 appearance-none bg-transparent cursor-pointer
-          [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4
-          [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full
-          [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2
-          [&::-webkit-slider-thumb]:shadow-sm [&::-webkit-slider-thumb]:-mt-1"
-        style={{ ['--thumb-border' as string]: color }}
-      />
+      <label htmlFor={id} className="flex justify-between gap-3 text-[15px]"><span className="text-ink-secondary">{label}</span><strong className="text-ink">{value}{unit}</strong></label>
+      <input id={id} type="range" min={min} max={max} step={step} value={value}
+        onChange={e => onChange(Number(e.target.value))} className="mt-1 w-full h-8 cursor-pointer" />
     </div>
   );
 }
@@ -140,7 +122,7 @@ export default function Safety() {
 
   const result = useMemo(() => calcFatigue(inp), [inp]);
 
-  const riskColor = result.risk === 'Low' ? '#3DD598' : result.risk === 'Moderate' ? '#FFB547' : '#FF5B6E';
+  const riskColor = result.risk === 'Low' ? '#12875a' : result.risk === 'Moderate' ? '#b86e00' : '#d93a1c';
   const riskBg    = result.risk === 'Low' ? 'bg-success-light border-success-muted text-success-dark'
                   : result.risk === 'Moderate' ? 'bg-warn-light border-warn-muted text-warn-dark'
                   : 'bg-danger-light border-danger-muted text-danger-dark';
@@ -148,20 +130,20 @@ export default function Safety() {
   const dismiss = (id: string) => setAlerts(a => a.filter(x => x.id !== id));
 
   const breakdownItems = [
-    { label: 'Hours worked',       value: `+${result.breakdown.hoursComponent}`, sub: `${inp.hoursWorked}h × 5` },
-    { label: 'Continuous driving', value: `+${result.breakdown.continuousComponent}`, sub: `${inp.continuousHours}h × 10` },
-    { label: 'Traffic intensity',  value: `+${result.breakdown.trafficComponent}`, sub: `${TRAFFIC_LABELS[inp.trafficIntensity]} × 5` },
-    { label: 'Break reduction',    value: `−${result.breakdown.breakReduction}`, sub: `${inp.breakMinutes} min × 0.5`, green: true },
+    { label: 'Hours worked',       value: `+${result.breakdown.hoursComponent}` },
+    { label: 'Continuous driving', value: `+${result.breakdown.continuousComponent}` },
+    { label: 'Traffic intensity',  value: `+${result.breakdown.trafficComponent}` },
+    { label: 'Break reduction',    value: `−${result.breakdown.breakReduction}`, green: true },
   ];
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="px-5 py-5 lg:px-6">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="page-wrap">
       <PageHeader
         title="Safety"
-        subtitle="Fatigue monitor and safety alerts for Bengaluru gig workers."
+        subtitle="Set your day so far to see if it’s time for a break."
         actions={
           <Button icon={<Bell size={14} />} onClick={() => setCheckInModal(true)}>
-            {checkedIn ? 'Checked In ✓' : 'Check In'}
+            {checkedIn ? 'Checked in' : 'Check in'}
           </Button>
         }
       />
@@ -176,34 +158,34 @@ export default function Safety() {
               <div className="p-1.5 bg-brand-50 rounded-lg">
                 <Activity size={15} className="text-brand-600" />
               </div>
-              <p className="section-title">Fatigue Inputs</p>
+              <p className="section-title">Your day so far</p>
             </div>
             <button onClick={() => setInp(DEFAULT_INPUT)}
-              className="btn-ghost text-xs flex items-center gap-1 px-2 py-1.5">
+              className="btn-ghost text-sm flex items-center gap-1 px-2 py-1.5">
               <RotateCcw size={11} /> Reset
             </button>
           </div>
 
           <div className="space-y-5">
-            <SliderField label="Hours Worked Today"      value={inp.hoursWorked}        min={0} max={16} step={0.5} unit="h"   onChange={set('hoursWorked')}        color="#2E5BFF" />
-            <SliderField label="Continuous Driving Hours" value={inp.continuousHours}   min={0} max={8}  step={0.5} unit="h"   onChange={set('continuousHours')}    color="#FF5B6E" />
-            <SliderField label="Break Minutes Taken"     value={inp.breakMinutes}        min={0} max={120}           unit=" min" onChange={set('breakMinutes')}       color="#3DD598" />
-            <SliderField label="Trips Completed"         value={inp.tripsCompleted}      min={0} max={30}            unit=""    onChange={set('tripsCompleted')}     color="#26B8FF" />
-            <SliderField label="Distance Travelled"      value={inp.distanceTravelled}   min={0} max={200}           unit=" km" onChange={set('distanceTravelled')}  color="#FFB547" />
+            <SliderField label="Hours worked today"      value={inp.hoursWorked}        min={0} max={16} step={0.5} unit="h"   onChange={set('hoursWorked')} />
+            <SliderField label="Hours without a break" value={inp.continuousHours}   min={0} max={8}  step={0.5} unit="h"   onChange={set('continuousHours')} />
+            <SliderField label="Break time taken"     value={inp.breakMinutes}        min={0} max={120}           unit=" min" onChange={set('breakMinutes')} />
+            <SliderField label="Trips completed"         value={inp.tripsCompleted}      min={0} max={30}            unit=""    onChange={set('tripsCompleted')} />
+            <SliderField label="Distance travelled"      value={inp.distanceTravelled}   min={0} max={200}           unit=" km" onChange={set('distanceTravelled')} />
 
             {/* Traffic selector */}
             <div>
-              <label className="text-xs font-semibold text-ink-secondary block mb-2">Traffic Intensity</label>
+              <label className="text-sm font-semibold text-ink-secondary block mb-2">Traffic</label>
               <div className="grid grid-cols-3 gap-2">
                 {([1, 2, 3] as TrafficIntensity[]).map(t => (
                   <button key={t} onClick={() => set('trafficIntensity')(t)}
-                    className={`py-2 px-2 rounded-xl text-xs font-semibold border transition-all text-center
+                    className={`py-2 px-2 rounded-xl text-sm font-semibold border transition-all text-center
                       ${inp.trafficIntensity === t
                         ? t === 1 ? 'bg-success-light border-success-muted text-success-dark'
                           : t === 2 ? 'bg-warn-light border-warn-muted text-warn-dark'
                           : 'bg-danger-light border-danger-muted text-danger-dark'
                         : 'bg-surface-raised border-surface-border text-ink-secondary hover:border-brand-200'}`}>
-                    {t === 1 ? '🟢 Low' : t === 2 ? '🟡 Medium' : '🔴 Heavy BLR'}
+                    {t === 1 ? 'Light' : t === 2 ? 'Medium' : 'Heavy'}
                   </button>
                 ))}
               </div>
@@ -217,9 +199,9 @@ export default function Safety() {
             <div className="p-1.5 rounded-lg" style={{ backgroundColor: riskColor + '20' }}>
               <Activity size={15} style={{ color: riskColor }} />
             </div>
-            <p className="section-title">Fatigue Meter</p>
-            <span className={`ml-auto badge border ${riskBg} text-xs font-bold px-3 py-1`}>
-              {result.risk} Risk
+            <p className="section-title">Fatigue level</p>
+            <span className={`ml-auto badge border ${riskBg} text-sm font-bold px-3 py-1`}>
+              {result.risk} risk
             </span>
           </div>
 
@@ -234,28 +216,19 @@ export default function Safety() {
               <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                 className="flex items-center gap-2 p-3 bg-danger-light border border-danger-muted rounded-xl mb-3">
                 <AlertTriangle size={15} className="text-danger flex-shrink-0" />
-                <p className="text-xs font-semibold text-danger-dark">Stop driving immediately — fatigue level is unsafe.</p>
+                <p className="text-sm font-semibold text-danger-dark">Stop driving now. You’re too tired to ride safely.</p>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Score breakdown */}
-          <div className="grid grid-cols-2 gap-2 mb-4">
-            {breakdownItems.map(({ label, value, sub, green }) => (
-              <div key={label} className="p-3 bg-surface-raised rounded-xl border border-surface-border">
-                <p className="text-[10px] text-ink-muted font-semibold uppercase tracking-wide mb-0.5">{label}</p>
-                <p className={`text-lg font-bold tabular-nums ${green ? 'text-success-dark' : 'text-ink'}`}>{value}</p>
-                <p className="text-[10px] text-ink-muted">{sub}</p>
+          <dl>
+            {breakdownItems.map(({ label, value, green }) => (
+              <div key={label} className="flex justify-between gap-4 py-2.5 border-t border-surface-border text-[15px]">
+                <dt className="text-ink-secondary">{label}</dt>
+                <dd className={`font-semibold ${green ? 'text-success-dark' : 'text-ink'}`}>{value} points</dd>
               </div>
             ))}
-          </div>
-
-          {/* Formula display */}
-          <div className="p-3 bg-surface-raised rounded-xl border border-surface-border text-xs text-ink-secondary font-mono text-center">
-            ({inp.hoursWorked}×5) + ({inp.continuousHours}×10) + ({inp.trafficIntensity}×5) − ({inp.breakMinutes}×0.5)
-            {' = '}
-            <span className="font-bold text-ink">{result.score}</span>
-          </div>
+          </dl>
         </Card>
       </div>
 
@@ -273,8 +246,7 @@ export default function Safety() {
                   ${s.priority === 'critical' ? 'bg-danger-light border-danger-muted'
                   : s.priority === 'warning'  ? 'bg-warn-light border-warn-muted'
                   : 'bg-surface-raised border-surface-border'}`}>
-                <span className="text-xl flex-shrink-0 leading-none mt-0.5">{s.icon}</span>
-                <p className={`text-xs leading-relaxed
+                <p className={`text-sm leading-relaxed
                   ${s.priority === 'critical' ? 'text-danger-dark font-medium'
                   : s.priority === 'warning'  ? 'text-warn-dark'
                   : 'text-ink-secondary'}`}>
@@ -289,7 +261,7 @@ export default function Safety() {
       {/* ── Safety alerts + tips ── */}
       <div className="grid lg:grid-cols-2 gap-5">
         <div>
-          <p className="label-xs mb-3">Active Alerts ({alerts.length})</p>
+          <p className="label-xs mb-3">Safety alerts ({alerts.length})</p>
           <div className="space-y-3">
             {alerts.map((alert, i) => {
               const cfg      = severityConfig[alert.severity];
@@ -304,12 +276,12 @@ export default function Safety() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <span className={cfg.badge}>{alert.severity}</span>
-                        <span className="text-xs text-ink-muted">{alert.timestamp}</span>
+                        <span className="text-sm text-ink-muted">{alert.timestamp}</span>
                       </div>
                       <p className="text-sm text-ink-secondary">{alert.message}</p>
                     </div>
                     <button onClick={() => dismiss(alert.id)}
-                      className="text-xs text-ink-muted hover:text-ink flex-shrink-0 transition-colors">
+                      className="text-sm text-ink-muted hover:text-ink flex-shrink-0 transition-colors">
                       Dismiss
                     </button>
                   </div>
@@ -326,7 +298,7 @@ export default function Safety() {
         </div>
 
         <div>
-          <p className="label-xs mb-3">Safety Best Practices</p>
+          <p className="label-xs mb-3">Stay safe on the road</p>
           <div className="space-y-3">
             {safetyTips.map(({ icon: Icon, title, desc }, i) => (
               <motion.div key={title} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }}>
@@ -337,7 +309,7 @@ export default function Safety() {
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-ink">{title}</p>
-                      <p className="text-xs text-ink-muted mt-0.5">{desc}</p>
+                      <p className="text-sm text-ink-muted mt-0.5">{desc}</p>
                     </div>
                   </div>
                 </Card>
@@ -347,16 +319,16 @@ export default function Safety() {
         </div>
       </div>
 
-      <Modal open={checkInModal} onClose={() => setCheckInModal(false)} title="Safety Check-In" size="sm">
+      <Modal open={checkInModal} onClose={() => setCheckInModal(false)} title="Safety check-in" size="sm">
         <div className="text-center">
           <div className="p-4 bg-brand-50 rounded-2xl inline-block mb-4">
             <ShieldCheck size={32} className="text-brand-600" />
           </div>
           <p className="text-sm text-ink-secondary mb-5">
-            Confirm you're safe and working in a secure environment. Your check-in will be logged.
+            Take a moment: are you rested and somewhere safe? This is a note to yourself. Nobody else is told. In an emergency, call 112.
           </p>
           <Button className="w-full justify-center" onClick={() => { setCheckedIn(true); setCheckInModal(false); }}>
-            <CheckCircle size={14} /> Confirm I'm Safe
+            <CheckCircle size={14} /> I’m safe
           </Button>
         </div>
       </Modal>

@@ -1,18 +1,15 @@
-import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { onAuthStateChanged } from 'firebase/auth';
-import { firebaseAuth } from '../../services/firebase';
+import { useSession } from '../../services/session';
 
 export default function RequireAuth() {
-  const [ready, setReady] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
+  const { ready, account } = useSession();
   const location = useLocation();
-
-  useEffect(() => onAuthStateChanged(firebaseAuth, (user) => {
-    setSignedIn(Boolean(user));
-    setReady(true);
-  }), []);
-
-  if (!ready) return <div className="min-h-screen bg-surface flex items-center justify-center"><div className="w-9 h-9 rounded-2xl bg-brand-gradient animate-pulse" /></div>;
-  return signedIn ? <Outlet /> : <Navigate to="/signin" replace state={{ from: location.pathname }} />;
+  if (!ready) {
+    return (
+      <div className="min-h-dvh flex items-center justify-center" role="status" aria-label="Loading">
+        <div className="w-9 h-9 rounded-full border-4 border-brand-100 border-t-brand-600 animate-spin" />
+      </div>
+    );
+  }
+  return account ? <Outlet /> : <Navigate to="/signin" replace state={{ from: location.pathname }} />;
 }

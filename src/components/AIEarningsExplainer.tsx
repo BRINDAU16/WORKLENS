@@ -125,10 +125,10 @@ export default function AIEarningsExplainer({ trip, onGenerateComplaint, classNa
       className={`rounded-3xl border border-brand-200/80 bg-surface-card shadow-md overflow-hidden ${className}`}
     >
       {/* ── AI Avatar Chat Card Header ── */}
-      <div className="p-4 sm:p-5 bg-gradient-to-r from-brand-900 via-indigo-900 to-slate-900 text-white flex items-center justify-between border-b border-white/10">
+      <div className="p-4 sm:p-5 bg-brand-700 text-white flex items-center justify-between border-b border-white/10">
         <div className="flex items-center gap-3">
           <div className="relative">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-400 to-brand-400 text-slate-950 flex items-center justify-center font-bold shadow-md">
+            <div className="w-10 h-10 rounded-2xl bg-white text-brand-700 flex items-center justify-center font-bold shadow-md">
               <Bot size={22} />
             </div>
             <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-900 animate-pulse" />
@@ -136,11 +136,11 @@ export default function AIEarningsExplainer({ trip, onGenerateComplaint, classNa
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               WorkLens AI Earnings Assistant
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-300 border border-cyan-400/30">
+              <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-brand-400/20 text-brand-100 border border-brand-400/30">
                 Live Audit
               </span>
             </h3>
-            <p className="text-[11px] text-slate-300">Simple & supportive trip compensation breakdown</p>
+            <p className="text-[13px] text-brand-100">Simple & supportive trip compensation breakdown</p>
           </div>
         </div>
 
@@ -149,7 +149,7 @@ export default function AIEarningsExplainer({ trip, onGenerateComplaint, classNa
           <button
             onClick={handleCopy}
             title="Copy explanation"
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white transition-colors text-xs font-semibold flex items-center gap-1"
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-brand-100 hover:text-white transition-colors text-sm font-semibold flex items-center gap-1"
           >
             {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
             <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
@@ -159,16 +159,16 @@ export default function AIEarningsExplainer({ trip, onGenerateComplaint, classNa
             onClick={handleRegenerate}
             disabled={isGenerating}
             title="Regenerate explanation"
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white transition-colors text-xs font-semibold flex items-center gap-1"
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-brand-100 hover:text-white transition-colors text-sm font-semibold flex items-center gap-1"
           >
-            <RefreshCw size={14} className={isGenerating ? 'animate-spin text-cyan-300' : ''} />
+            <RefreshCw size={14} className={isGenerating ? 'animate-spin text-brand-100' : ''} />
             <span className="hidden sm:inline">Regenerate</span>
           </button>
         </div>
       </div>
 
       {/* ── Card Content Body ── */}
-      <div className="p-5 sm:p-6 space-y-4 text-xs leading-relaxed text-ink">
+      <div className="p-5 sm:p-6 space-y-4 text-sm leading-relaxed text-ink">
         <AnimatePresence mode="wait">
           {isGenerating ? (
             <motion.div
@@ -180,9 +180,9 @@ export default function AIEarningsExplainer({ trip, onGenerateComplaint, classNa
             >
               <div className="flex items-center gap-2">
                 <RefreshCw size={18} className="animate-spin text-brand-600" />
-                <span className="font-semibold text-xs text-ink">Analyzing trip metrics & benchmark rates...</span>
+                <span className="font-semibold text-sm text-ink">Analyzing trip metrics & benchmark rates...</span>
               </div>
-              <p className="text-[11px]">Evaluating fuel cost, distance & waiting time impact</p>
+              <p className="text-[13px]">Evaluating fuel cost, distance & waiting time impact</p>
             </motion.div>
           ) : (
             <motion.div
@@ -214,7 +214,7 @@ export default function AIEarningsExplainer({ trip, onGenerateComplaint, classNa
 
               {/* 4. Possible Reasons */}
               <div className="space-y-2 pt-1">
-                <span className="font-bold text-ink uppercase text-[11px] tracking-wider block">
+                <span className="font-bold text-ink text-[13px] block">
                   Key Factors & Possible Reasons:
                 </span>
                 <ul className="space-y-2 pl-1">
@@ -228,8 +228,8 @@ export default function AIEarningsExplainer({ trip, onGenerateComplaint, classNa
               </div>
 
               {/* 5. Practical Advice Banner */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-brand-50 to-indigo-50 border border-brand-200/80 space-y-2">
-                <div className="flex items-center gap-2 text-brand-900 font-bold text-xs">
+              <div className="p-4 rounded-2xl bg-brand-50 border border-brand-200/80 space-y-2">
+                <div className="flex items-center gap-2 text-brand-900 font-bold text-sm">
                   <Sparkles size={16} className="text-brand-600" />
                   <span>Practical Advice for You:</span>
                 </div>
@@ -241,7 +241,7 @@ export default function AIEarningsExplainer({ trip, onGenerateComplaint, classNa
                   <div className="pt-2">
                     <button
                       onClick={onGenerateComplaint}
-                      className="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5"
+                      className="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition-all shadow-xs flex items-center gap-1.5"
                     >
                       <span>Draft Complaint for This Trip</span>
                       <ArrowRight size={14} />

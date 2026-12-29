@@ -25,8 +25,8 @@ export default function WorkLensLogo({
 }: WorkLensLogoProps) {
   const show = showText && !collapsed;
   // If textColor provided, use it for both halves; otherwise navy for WORK, blue for LENS
-  const workColor  = textColor ?? '#1F2C8B';
-  const lensColor  = textColor ?? '#2E5BFF';
+  const workColor  = textColor ?? '#161f6b';
+  const lensColor  = textColor ?? '#2238d8';
   const subColor   = textColor ? `${textColor}99` : undefined;
 
   return (
@@ -87,12 +87,12 @@ export default function WorkLensLogo({
       {/* ── Wordmark ── */}
       {show && (
         <div className="overflow-hidden min-w-0">
-          <p className="font-extrabold text-[15px] leading-none tracking-tight whitespace-nowrap">
+          <p className="font-display font-extrabold text-[21px] leading-none whitespace-nowrap">
             <span style={{ color: workColor }}>WORK</span>
             <span style={{ color: lensColor }}>LENS</span>
           </p>
-          <p className="text-[10px] mt-0.5 whitespace-nowrap tracking-wide"
-            style={{ color: subColor ?? '#8A94B0' }}>
+          <p className="text-[12px] mt-1 whitespace-nowrap tracking-wide"
+            style={{ color: subColor ?? '#646773' }}>
             See Beyond Every Gig
           </p>
         </div>

@@ -85,15 +85,15 @@ interface InputFieldProps {
 }
 
 function InputField({
-  label, sublabel, icon, value, onChange, placeholder = '0', accentColor = '#2E5BFF',
+  label, sublabel, icon, value, onChange, placeholder = '0', accentColor = '#2238d8',
 }: InputFieldProps) {
   const [focused, setFocused] = useState(false);
 
   return (
     <motion.div whileHover={{ y: -1 }} className="group">
       <label className="block mb-1.5">
-        <span className="text-[12px] font-semibold text-ink">{label}</span>
-        {sublabel && <span className="text-[11px] text-ink-muted ml-1.5">{sublabel}</span>}
+        <span className="text-[13px] font-semibold text-ink">{label}</span>
+        {sublabel && <span className="text-[13px] text-ink-muted ml-1.5">{sublabel}</span>}
       </label>
       <div
         className={`flex items-center gap-2.5 bg-surface-card border rounded-2xl px-3.5 py-3 transition-all duration-150 ${
@@ -122,7 +122,7 @@ function InputField({
           />
         </div>
         {value > 0 && (
-          <span className="text-[11px] text-ink-muted font-medium flex-shrink-0">
+          <span className="text-[13px] text-ink-muted font-medium flex-shrink-0">
             {fmtCompact(value)}
           </span>
         )}
@@ -171,15 +171,15 @@ function SuggestionCard({ icon, color, bg, title, amount, pct, why, priority, ti
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <p className="text-[13.5px] font-bold text-ink leading-snug">{title}</p>
-            <span className={`flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${pBadge}`}>
+            <span className={`flex-shrink-0 text-sm font-bold px-2 py-0.5 rounded-full border ${pBadge}`}>
               {priority}
             </span>
           </div>
-          <p className="text-[12px] text-ink-muted mt-0.5">{why}</p>
+          <p className="text-[13px] text-ink-muted mt-0.5">{why}</p>
           <div className="flex items-center justify-between mt-2.5">
             <div>
-              <span className="text-[17px] font-extrabold text-ink">{fmt(amount)}</span>
-              <span className="text-[11px] text-ink-muted ml-1.5">/ month ({pct}%)</span>
+              <span className="text-[17px] font-bold text-ink">{fmt(amount)}</span>
+              <span className="text-[13px] text-ink-muted ml-1.5">/ month ({pct}%)</span>
             </div>
             <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
               <ChevronDown size={15} className="text-ink-muted" />
@@ -214,7 +214,7 @@ function SuggestionCard({ icon, color, bg, title, amount, pct, why, priority, ti
             <div className="mx-4 mb-4 p-3 rounded-xl flex items-start gap-2"
               style={{ background: `${bg}` }}>
               <Sparkles size={13} style={{ color }} className="flex-shrink-0 mt-0.5" />
-              <p className="text-[12px] leading-relaxed" style={{ color }}>{tip}</p>
+              <p className="text-[13px] leading-relaxed" style={{ color }}>{tip}</p>
             </div>
           </motion.div>
         )}
@@ -230,7 +230,7 @@ const PieTip = ({ active, payload }: any) => {
   if (!active || !payload?.length) return null;
   const d = payload[0];
   return (
-    <div className="bg-white border border-surface-border rounded-2xl shadow-card-hover px-3 py-2.5 text-xs">
+    <div className="bg-white border border-surface-border rounded-2xl shadow-card-hover px-3 py-2.5 text-sm">
       <div className="flex items-center gap-2 mb-1">
         <span className="w-2.5 h-2.5 rounded-full" style={{ background: d.payload.fill }} />
         <p className="font-bold text-ink">{d.name}</p>
@@ -276,15 +276,15 @@ function ResultCard({
       className="bg-surface-card rounded-2xl border border-surface-border p-4 hover:border-brand-100 transition-all"
     >
       <div className="flex items-start justify-between mb-3">
-        <p className="text-[11px] font-bold text-ink-muted uppercase tracking-wider leading-tight">{label}</p>
+        <p className="text-[13px] font-bold text-ink-muted leading-tight">{label}</p>
         <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: bg, color }}>
           {icon}
         </div>
       </div>
-      <p className="text-[22px] font-extrabold text-ink tracking-tight leading-none">{value}</p>
-      {sub && <p className="text-[11.5px] text-ink-muted mt-1">{sub}</p>}
+      <p className="text-[22px] font-bold text-ink leading-none">{value}</p>
+      {sub && <p className="text-[13px] text-ink-muted mt-1">{sub}</p>}
       {delta && (
-        <div className={`flex items-center gap-1 mt-1.5 text-[11px] font-bold ${deltaUp ? 'text-success-dark' : 'text-danger-dark'}`}>
+        <div className={`flex items-center gap-1 mt-1.5 text-[13px] font-bold ${deltaUp ? 'text-success-dark' : 'text-danger-dark'}`}>
           {deltaUp ? <ArrowUpRight size={11} /> : <ArrowDownRight size={11} />}
           {delta}
         </div>
@@ -338,11 +338,11 @@ export default function SavingsPlanner() {
 
   // Pie data
   const pieData = [
-    { name: 'Living Expenses', value: expenses,    pct: effectiveIncome > 0 ? Math.round(expenses / effectiveIncome * 100) : 0,    fill: '#2E5BFF' },
+    { name: 'Living Expenses', value: expenses,    pct: effectiveIncome > 0 ? Math.round(expenses / effectiveIncome * 100) : 0,    fill: '#2238d8' },
     { name: 'Fuel',            value: fuel,         pct: effectiveIncome > 0 ? Math.round(fuel / effectiveIncome * 100) : 0,         fill: '#FC8019' },
-    { name: 'Vehicle EMI',     value: vehicleEMI,   pct: effectiveIncome > 0 ? Math.round(vehicleEMI / effectiveIncome * 100) : 0,   fill: '#FF5B6E' },
-    { name: 'Maintenance',     value: maintenance,  pct: effectiveIncome > 0 ? Math.round(maintenance / effectiveIncome * 100) : 0,  fill: '#FFB547' },
-    { name: 'Net Savings',     value: Math.max(0, monthlyBalance), pct: effectiveIncome > 0 ? Math.max(0, savingsPct) : 0,      fill: '#3DD598' },
+    { name: 'Vehicle EMI',     value: vehicleEMI,   pct: effectiveIncome > 0 ? Math.round(vehicleEMI / effectiveIncome * 100) : 0,   fill: '#d93a1c' },
+    { name: 'Maintenance',     value: maintenance,  pct: effectiveIncome > 0 ? Math.round(maintenance / effectiveIncome * 100) : 0,  fill: '#b86e00' },
+    { name: 'Net Savings',     value: Math.max(0, monthlyBalance), pct: effectiveIncome > 0 ? Math.max(0, savingsPct) : 0,      fill: '#12875a' },
   ].filter(d => d.value > 0);
 
   // 12-month projection
@@ -353,7 +353,7 @@ export default function SavingsPlanner() {
     // keep a few static suggestion cards but these will be replaced by AI-style insights below
     {
       icon: <PiggyBank size={16} />,
-      color: '#2E5BFF', bg: '#EEF3FF',
+      color: '#2238d8', bg: '#EEF3FF',
       title: 'Emergency Fund',
       amount: Math.round(income * 0.10),
       pct: 10,
@@ -369,7 +369,7 @@ export default function SavingsPlanner() {
     const deficit = monthlyBalance < 0 ? Math.abs(monthlyBalance) : 0;
     if (deficit > 0) {
       recs.push({
-        icon: <AlertTriangle size={16} />, color: '#FF5B6E', bg: '#FFF0F2',
+        icon: <AlertTriangle size={16} />, color: '#d93a1c', bg: '#FFF0F2',
         title: 'Recover from Deficit', amount: deficit, pct: 0, priority: 'high',
         why: `You are running a monthly deficit of ${fmt(deficit)}.`,
         tip: `Increase trips during peak hours or cut discretionary spending. A temporary target: add 3 trips/day to close most of this gap.`,
@@ -387,7 +387,7 @@ export default function SavingsPlanner() {
     }
     // Trips-based suggestion
     recs.push({
-      icon: <TrendingUp size={16} />, color: '#3DD598', bg: '#E8FAF3',
+      icon: <TrendingUp size={16} />, color: '#12875a', bg: '#E8FAF3',
       title: 'Trip Opportunities', amount: Math.round(avgNetPerTrip), pct: 0, priority: 'medium',
       why: 'Small increases in trips can add up',
       tip: `Completing approximately 3 extra trips during Bengaluru evening peak hours could increase monthly earnings by ${fmt(Math.round(3 * avgNetPerTrip * workingDays))}.`,
@@ -529,17 +529,17 @@ export default function SavingsPlanner() {
       variants={stagger}
       initial="hidden"
       animate="visible"
-      className="px-5 lg:px-7 py-6 max-w-7xl mx-auto"
+      className="page-wrap"
     >
       {/* ── Page header ── */}
-      <motion.div variants={fadeUp} className="flex items-start justify-between mb-7">
+      <motion.div variants={fadeUp} className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
         <div>
-          <h1 className="text-[22px] font-extrabold text-ink tracking-tight">Savings Planner</h1>
+          <h1 className="page-title">Savings Planner</h1>
           <p className="text-[13px] text-ink-muted mt-1">Plan your gig income, build long-term financial security.</p>
         </div>
-        <div className="flex items-center gap-1.5 bg-surface-card border border-surface-border rounded-full px-3 py-1.5 shadow-xs">
-          <Landmark size={12} style={{ color: '#2E5BFF' }} />
-          <span className="text-[11.5px] font-semibold text-ink">Indian Rupee (₹)</span>
+        <div className="self-start sm:self-auto flex items-center gap-1.5 bg-surface-card border border-surface-border rounded-full px-3 py-1.5 whitespace-nowrap">
+          <Landmark size={12} style={{ color: '#2238d8' }} />
+          <span className="text-[13px] font-semibold text-ink">Indian Rupee (₹)</span>
         </div>
       </motion.div>
 
@@ -549,8 +549,8 @@ export default function SavingsPlanner() {
           <div className="flex items-start gap-3 bg-danger-light border border-danger-muted rounded-2xl p-4">
             <AlertTriangle size={18} className="text-danger flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-[13.5px] font-bold text-ink">⚠ Monthly Deficit Detected</p>
-              <p className="text-[12.5px] text-ink-secondary mt-1 leading-relaxed">
+              <p className="text-[13.5px] font-bold text-ink">Monthly Deficit Detected</p>
+              <p className="text-[13px] text-ink-secondary mt-1 leading-relaxed">
                 You're spending {fmt(Math.abs(monthlyBalance))} more than you earn every month.
                 Your savings forecast has been paused until your income exceeds your expenses.
               </p>
@@ -567,21 +567,21 @@ export default function SavingsPlanner() {
         </motion.div>
       )}
 
-      <div className="grid xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* ── Left column: Input form ── */}
         <motion.div variants={fadeUp} className="xl:col-span-1">
           <div className="bg-surface-card rounded-3xl border border-surface-border shadow-card overflow-hidden">
             {/* Form header */}
             <div className="px-5 pt-5 pb-4 border-b border-surface-border"
-              style={{ background: 'linear-gradient(135deg, #1F2C8B08, #2E5BFF05)' }}>
+              style={{ background: '#f6f6f4' }}>
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-2xl flex items-center justify-center"
-                  style={{ background: 'linear-gradient(135deg, #1F2C8B, #2E5BFF)' }}>
+                  style={{ background: '#2238d8' }}>
                   <Calculator size={16} className="text-white" />
                 </div>
                 <div>
                   <p className="text-[15px] font-bold text-ink">Your Finances</p>
-                  <p className="text-[11.5px] text-ink-muted">Monthly · Bengaluru</p>
+                  <p className="text-[13px] text-ink-muted">Monthly · Bengaluru</p>
                 </div>
               </div>
             </div>
@@ -589,7 +589,7 @@ export default function SavingsPlanner() {
             <div className="p-5 space-y-4">
               {/* Income section */}
               <div>
-                <p className="text-[10px] font-bold text-ink-muted uppercase tracking-widest mb-3">Income</p>
+                <p className="text-sm font-bold text-ink-muted mb-3">Income</p>
                 <InputField
                   label="Monthly Income"
                   sublabel="Total gig earnings"
@@ -597,13 +597,13 @@ export default function SavingsPlanner() {
                   value={income}
                   onChange={setIncome}
                   placeholder="45000"
-                  accentColor="#3DD598"
+                  accentColor="#12875a"
                 />
               </div>
 
               {/* Expenses section */}
               <div>
-                <p className="text-[10px] font-bold text-ink-muted uppercase tracking-widest mb-3">Monthly Expenses</p>
+                <p className="text-sm font-bold text-ink-muted mb-3">Monthly Expenses</p>
                 <div className="space-y-3">
                   <InputField
                     label="Living Expenses"
@@ -612,7 +612,7 @@ export default function SavingsPlanner() {
                     value={expenses}
                     onChange={setExpenses}
                     placeholder="18000"
-                    accentColor="#2E5BFF"
+                    accentColor="#2238d8"
                   />
                   <InputField
                     label="Fuel Expenses"
@@ -630,7 +630,7 @@ export default function SavingsPlanner() {
                     value={vehicleEMI}
                     onChange={setVehicleEMI}
                     placeholder="4200"
-                    accentColor="#FF5B6E"
+                    accentColor="#d93a1c"
                   />
                   <InputField
                     label="Maintenance"
@@ -639,14 +639,14 @@ export default function SavingsPlanner() {
                     value={maintenance}
                     onChange={setMaintenance}
                     placeholder="1200"
-                    accentColor="#FFB547"
+                    accentColor="#b86e00"
                   />
                 </div>
               </div>
 
               {/* Goal section */}
               <div>
-                <p className="text-[10px] font-bold text-ink-muted uppercase tracking-widest mb-3">Savings Goal</p>
+                <p className="text-sm font-bold text-ink-muted mb-3">Savings Goal</p>
                 <div className="space-y-3">
                   <InputField
                     label="Current Savings"
@@ -655,7 +655,7 @@ export default function SavingsPlanner() {
                     value={currentSavings}
                     onChange={setCurrentSavings}
                     placeholder="25000"
-                    accentColor="#26B8FF"
+                    accentColor="#94a3ff"
                   />
                   <InputField
                     label="Target Goal"
@@ -664,7 +664,7 @@ export default function SavingsPlanner() {
                     value={goal}
                     onChange={setGoal}
                     placeholder="200000"
-                    accentColor="#1F2C8B"
+                    accentColor="#1c2db0"
                   />
                 </div>
               </div>
@@ -677,7 +677,7 @@ export default function SavingsPlanner() {
                 whileTap={{ scale: 0.97 }}
                 onClick={() => openRecoveryModal()}
                 className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl text-white text-[14px] font-bold transition-all mt-1"
-                style={{ background: 'linear-gradient(135deg, #1F2C8B 0%, #2E5BFF 100%)' }}
+                style={{ background: '#2238d8' }}
               >
                 <Calculator size={16} />
                 {monthlyBalance > 0 ? 'Generate AI Savings Plan' : 'Get AI Recovery Plan'}
@@ -695,7 +695,7 @@ export default function SavingsPlanner() {
               value={fmtSigned(monthlyBalance)}
               sub={monthlyBalance < 0 ? 'Monthly Deficit' : 'After all expenses'}
               icon={<TrendingUp size={14} />}
-              color={monthlyBalance >= 0 ? '#3DD598' : '#FF5B6E'}
+              color={monthlyBalance >= 0 ? '#12875a' : '#d93a1c'}
               bg={monthlyBalance >= 0 ? '#E8FAF3' : '#FFF0F2'}
               delta={monthlyBalance >= 0 ? 'Healthy surplus' : 'Monthly deficit'}
               deltaUp={monthlyBalance >= 0}
@@ -705,7 +705,7 @@ export default function SavingsPlanner() {
               value={`${Math.max(0, savingsPct)}%`}
               sub={savingsPct >= 20 ? 'Excellent — above 20%' : savingsPct >= 10 ? 'Good — aim for 20%' : 'Low — cut expenses'}
               icon={<ShieldCheck size={14} />}
-              color={savingsPct >= 20 ? '#3DD598' : savingsPct >= 10 ? '#FFB547' : '#FF5B6E'}
+              color={savingsPct >= 20 ? '#12875a' : savingsPct >= 10 ? '#b86e00' : '#d93a1c'}
               bg={savingsPct >= 20 ? '#E8FAF3' : savingsPct >= 10 ? '#FFF8EC' : '#FFF0F2'}
             />
             <ResultCard
@@ -713,7 +713,7 @@ export default function SavingsPlanner() {
               value={monthlyBalance <= 0 ? 'Goal Paused' : (monthsToGoal === Infinity ? '—' : `${monthsToGoal} mo`)}
               sub={monthlyBalance <= 0 ? 'Your current monthly balance is negative. Increase income or reduce expenses to continue saving.' : completionDate}
               icon={<Calendar size={14} />}
-              color="#2E5BFF"
+              color="#2238d8"
               bg="#EEF3FF"
               delta={monthsToGoal < 12 ? 'Within this year!' : monthsToGoal < 24 ? 'Within 2 years' : undefined}
               deltaUp={monthsToGoal < 24}
@@ -721,7 +721,7 @@ export default function SavingsPlanner() {
           </div>
 
           {/* ── Expense breakdown donut + projection chart ── */}
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Pie chart */}
             <motion.div
               variants={fadeUp}
@@ -729,7 +729,7 @@ export default function SavingsPlanner() {
               className="bg-surface-card rounded-3xl border border-surface-border p-5 shadow-card hover:shadow-card-hover transition-all"
             >
               <h3 className="text-[14px] font-bold text-ink mb-0.5">Expense Breakdown</h3>
-              <p className="text-[11.5px] text-ink-muted mb-2">Where your income goes</p>
+              <p className="text-[13px] text-ink-muted mb-2">Where your income goes</p>
               <ResponsiveContainer width="100%" height={180}>
                 <PieChart>
                   <Pie
@@ -753,9 +753,9 @@ export default function SavingsPlanner() {
                   <div key={d.name} className="flex items-center justify-between">
                     <span className="flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: d.fill }} />
-                      <span className="text-[12px] font-medium text-ink">{d.name}</span>
+                      <span className="text-[13px] font-medium text-ink">{d.name}</span>
                     </span>
-                    <span className="text-[12px] text-ink-muted">{fmt(d.value)}</span>
+                    <span className="text-[13px] text-ink-muted">{fmt(d.value)}</span>
                   </div>
                 ))}
               </div>
@@ -768,14 +768,14 @@ export default function SavingsPlanner() {
               className="bg-surface-card rounded-3xl border border-surface-border p-5 shadow-card hover:shadow-card-hover transition-all"
             >
               <h3 className="text-[14px] font-bold text-ink mb-0.5">12-Month Projection</h3>
-              <p className="text-[11.5px] text-ink-muted mb-3">Savings trajectory</p>
+              <p className="text-[13px] text-ink-muted mb-3">Savings trajectory</p>
 
               {/* Goal line indicator */}
               <div className="flex items-center gap-2 mb-3">
-                <span className="w-4 h-0.5 rounded-full" style={{ background: '#1F2C8B' }} />
-                <span className="text-[11px] text-ink-muted">Goal: {fmt(goal)}</span>
+                <span className="w-4 h-0.5 rounded-full" style={{ background: '#1c2db0' }} />
+                <span className="text-[13px] text-ink-muted">Goal: {fmt(goal)}</span>
                 {monthlyBalance > 0 && monthsToGoal <= 12 && (
-                  <span className="ml-auto text-[10px] font-bold text-success-dark bg-success-light px-2 py-0.5 rounded-full border border-success-muted">
+                  <span className="ml-auto text-sm font-bold text-success-dark bg-success-light px-2 py-0.5 rounded-full border border-success-muted">
                     ✓ Achievable!
                   </span>
                 )}
@@ -784,7 +784,7 @@ export default function SavingsPlanner() {
                 <div className="flex items-center justify-center p-6 rounded-lg border border-surface-border bg-surface-card">
                   <div className="text-center">
                     <p className="text-[14px] font-bold text-ink mb-2">Savings Projection Unavailable</p>
-                    <p className="text-[12px] text-ink-muted">We cannot estimate savings because your monthly balance is currently negative. Reduce expenses or increase earnings to generate a projection.</p>
+                    <p className="text-[13px] text-ink-muted">We cannot estimate savings because your monthly balance is currently negative. Reduce expenses or increase earnings to generate a projection.</p>
                   </div>
                 </div>
               ) : (
@@ -792,14 +792,14 @@ export default function SavingsPlanner() {
                   <AreaChart data={projection} margin={{ top: 4, right: 4, bottom: 0, left: -16 }}>
                     <defs>
                       <linearGradient id="gSav" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%"  stopColor="#3DD598" stopOpacity={0.18} />
-                        <stop offset="95%" stopColor="#3DD598" stopOpacity={0} />
+                        <stop offset="5%"  stopColor="#12875a" stopOpacity={0.18} />
+                        <stop offset="95%" stopColor="#12875a" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="#EEF2F9" vertical={false} />
-                    <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#8A94B0' }} axisLine={false} tickLine={false} />
+                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#646773' }} axisLine={false} tickLine={false} />
                     <YAxis
-                      tick={{ fontSize: 10, fill: '#8A94B0' }}
+                      tick={{ fontSize: 12, fill: '#646773' }}
                       axisLine={false} tickLine={false}
                       tickFormatter={v => fmtCompact(v)}
                     />
@@ -812,10 +812,10 @@ export default function SavingsPlanner() {
                     />
                     <Area
                       type="monotone" dataKey="balance" name="Balance"
-                      stroke="#3DD598" strokeWidth={2.5}
+                      stroke="#12875a" strokeWidth={2.5}
                       fill="url(#gSav)"
                       dot={false}
-                      activeDot={{ r: 4, fill: '#3DD598' }}
+                      activeDot={{ r: 4, fill: '#12875a' }}
                       animationDuration={900}
                     />
                   </AreaChart>
@@ -828,17 +828,17 @@ export default function SavingsPlanner() {
           <motion.div variants={fadeUp} className="bg-surface-card rounded-3xl border border-surface-border p-5 shadow-card hover:shadow-card-hover transition-all">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <h3 className="text-[18px] font-bold text-ink">🎯 Goal Progress</h3>
-                <p className="text-[12px] text-ink-muted mt-0.5">AI goal tracker — target, progress and completion forecast</p>
+                <h3 className="text-[18px] font-bold text-ink">Goal Progress</h3>
+                <p className="text-[13px] text-ink-muted mt-0.5">AI goal tracker — target, progress and completion forecast</p>
               </div>
             </div>
 
             {monthlyBalance <= 0 ? (
-              <div className="p-4 rounded-xl bg-danger-50 border border-danger-muted">
+              <div className="p-4 rounded-xl bg-danger-light border border-danger-muted">
                 <div className="flex items-start gap-3">
                   <AlertTriangle size={22} className="text-danger flex-shrink-0" />
                   <div>
-                    <p className="text-[15px] font-bold text-ink">⚠ Recovery Mode</p>
+                    <p className="text-[15px] font-bold text-ink">Recovery Mode</p>
                     <p className="text-[13px] text-ink-muted mt-1">You are currently running a monthly deficit. Goal calculations are paused until your monthly balance becomes positive.</p>
                     <ul className="mt-3 text-[13px] list-inside list-disc text-ink-muted">
                       <li>Increase average daily trips (work peak hours)</li>
@@ -853,61 +853,61 @@ export default function SavingsPlanner() {
               <div>
                 <div className="grid sm:grid-cols-3 gap-4">
                   <div>
-                    <p className="text-[12px] text-ink-muted">Goal Amount</p>
-                    <p className="text-[20px] font-extrabold text-ink">{fmt(goal)}</p>
+                    <p className="text-[13px] text-ink-muted">Goal Amount</p>
+                    <p className="text-[20px] font-bold text-ink">{fmt(goal)}</p>
                   </div>
                   <div>
-                    <p className="text-[12px] text-ink-muted">Current Savings</p>
-                    <p className="text-[20px] font-extrabold text-ink">{fmt(currentSavings)}</p>
+                    <p className="text-[13px] text-ink-muted">Current Savings</p>
+                    <p className="text-[20px] font-bold text-ink">{fmt(currentSavings)}</p>
                   </div>
                   <div>
-                    <p className="text-[12px] text-ink-muted">Remaining Amount</p>
-                    <p className="text-[20px] font-extrabold text-ink">{fmt(remaining)}</p>
+                    <p className="text-[13px] text-ink-muted">Remaining Amount</p>
+                    <p className="text-[20px] font-bold text-ink">{fmt(remaining)}</p>
                   </div>
                 </div>
 
                 <div className="mt-4">
-                  <p className="text-[12px] text-ink-muted">Progress</p>
+                  <p className="text-[13px] text-ink-muted">Progress</p>
                   <div className="w-full bg-surface-raised h-3 rounded-full overflow-hidden mt-2">
-                    <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.round((currentSavings / goal) * 100))}%`, background: 'linear-gradient(90deg,#1F2C8B,#2E5BFF)' }} />
+                    <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.round((currentSavings / goal) * 100))}%`, background: '#2238d8' }} />
                   </div>
                   <p className="text-[13px] font-bold text-ink mt-2">{Math.round((currentSavings / goal) * 100)}%</p>
                 </div>
 
                 <div className="grid sm:grid-cols-3 gap-4 mt-4">
                   <div>
-                    <p className="text-[12px] text-ink-muted">Trips Needed</p>
+                    <p className="text-[13px] text-ink-muted">Trips Needed</p>
                     <p className="text-[18px] font-bold text-ink">{Number.isFinite(tripsNeeded) ? tripsNeeded : '—'}</p>
                   </div>
                   <div>
-                    <p className="text-[12px] text-ink-muted">Estimated Working Days</p>
+                    <p className="text-[13px] text-ink-muted">Estimated Working Days</p>
                     <p className="text-[18px] font-bold text-ink">{Number.isFinite(estimatedDays) ? estimatedDays : '—'}</p>
                   </div>
                   <div>
-                    <p className="text-[12px] text-ink-muted">Suggested Daily Target</p>
+                    <p className="text-[13px] text-ink-muted">Suggested Daily Target</p>
                     <p className="text-[18px] font-bold text-ink">{suggestedTripsPerDay} Trips / Day</p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between mt-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-4">
                   <div>
-                    <p className="text-[12px] text-ink-muted">Estimated Completion Date</p>
+                    <p className="text-[13px] text-ink-muted">Estimated Completion Date</p>
                     <p className="text-[16px] font-bold text-ink">{estimatedCompletionDate}</p>
                   </div>
-                  <div className="text-right">
+                  <div className="sm:text-right">
                     {/* What-If Simulator slider moved here */}
-                    <p className="text-[12px] text-ink-muted">🚀 What If I Work More?</p>
+                    <p className="text-[13px] text-ink-muted">What If I Work More?</p>
                     <div className="mt-2">
                       <input type="range" min={0} max={5} value={extraTripsPerDay} onChange={e => setExtraTripsPerDay(Number(e.target.value))} />
-                      <div className="text-[12px] text-ink-muted mt-1">Extra Trips Per Day: +{extraTripsPerDay}</div>
+                      <div className="text-[13px] text-ink-muted mt-1">Extra Trips Per Day: +{extraTripsPerDay}</div>
                       <div className="text-[13px] text-ink mt-2">{extraTripsPerDay > 0 ? `+${extraTripsPerDay} trip/day → Reach your goal ${Math.max(0, (estimatedDays - Math.ceil(tripsNeeded / (avgTripsPerDay + extraTripsPerDay))))} days sooner` : 'No extra trips selected'}</div>
                     </div>
                   </div>
                 </div>
 
                 {/* AI Insight */}
-                <div className="mt-4 p-3 rounded-lg bg-gradient-to-r from-brand-50 to-accent-light border border-brand-100">
-                  <p className="text-[13px] font-bold">🤖 WorkLens AI</p>
+                <div className="mt-4 p-3 rounded-lg bg-brand-50 border border-brand-100">
+                  <p className="text-[13px] font-bold">WorkLens AI</p>
                   <p className="text-[13px] text-ink-muted mt-2">
                     At your current pace, you'll reach your {fmt(goal)} goal in approximately {Number.isFinite(estimatedDays) ? estimatedDays : '—'} working days.
                     {extraTripsPerDay > 0 && (
@@ -924,11 +924,11 @@ export default function SavingsPlanner() {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-[16px] font-bold text-ink">Smart Suggestions</h3>
-                <p className="text-[12px] text-ink-muted mt-0.5">Personalised for Indian gig workers</p>
+                <p className="text-[13px] text-ink-muted mt-0.5">Personalised for Indian gig workers</p>
               </div>
-              <div className="flex items-center gap-1.5 bg-gradient-to-r from-brand-50 to-accent-light border border-brand-100 rounded-full px-3 py-1.5">
-                <Sparkles size={11} style={{ color: '#2E5BFF' }} />
-                <span className="text-[11px] font-semibold text-brand-700">AI Powered</span>
+              <div className="flex items-center gap-1.5 bg-brand-50 border border-brand-100 rounded-full px-3 py-1.5">
+                <Sparkles size={11} style={{ color: '#2238d8' }} />
+                <span className="text-[13px] font-semibold text-brand-700">AI Powered</span>
               </div>
             </div>
 
@@ -951,7 +951,7 @@ export default function SavingsPlanner() {
                 <AlertTriangle size={18} className="text-danger flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="text-[13.5px] font-bold text-ink">Monthly deficit of {fmt(Math.abs(monthlyBalance))}</p>
-                  <p className="text-[12.5px] text-ink-secondary mt-1 leading-relaxed">
+                  <p className="text-[13px] text-ink-secondary mt-1 leading-relaxed">
                     Your expenses exceed your income by {fmt(Math.abs(monthlyBalance))} this month.
                     Consider reducing living expenses or fuel costs, or increasing trips during peak hours
                     (6–9 AM, 12–2 PM, 6–10 PM) to boost earnings.
@@ -971,7 +971,7 @@ export default function SavingsPlanner() {
                   <p className="text-[13.5px] font-bold text-ink">
                     Great — monthly balance {fmtSigned(monthlyBalance)}!
                   </p>
-                  <p className="text-[12.5px] text-ink-secondary mt-1 leading-relaxed">
+                  <p className="text-[13px] text-ink-secondary mt-1 leading-relaxed">
                     At this rate you'll reach your <span className="font-bold text-ink">{fmt(goal)}</span> goal by <span className="font-bold text-ink">{completionDate}</span>.
                     {savingsPct >= 20
                       ? ' Your savings rate is excellent — consider investing the surplus in mutual funds.'
@@ -1002,7 +1002,7 @@ export default function SavingsPlanner() {
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <h3 className="text-[16px] font-bold">AI Recovery Plan</h3>
-                      <p className="text-[12px] text-ink-muted mt-1">WorkLens AI — recovery suggestions for Bengaluru gig workers</p>
+                      <p className="text-[13px] text-ink-muted mt-1">WorkLens AI — recovery suggestions for Bengaluru gig workers</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button onClick={copyPlanToClipboard} className="text-sm px-3 py-1 rounded-full border">Copy Plan</button>
@@ -1041,7 +1041,7 @@ const SUGGESTIONS_CONFIG = [
   {
     key: 'tax',
     icon: <ReceiptIndianRupee size={18} />,
-    color: '#FF5B6E',
+    color: '#d93a1c',
     bg: '#fff1f2',
     title: 'Tax Reserve (25%)',
     why: 'Self-employed gig workers must pay advance tax quarterly.',
@@ -1052,7 +1052,7 @@ const SUGGESTIONS_CONFIG = [
   {
     key: 'emergency',
     icon: <ShieldCheck size={18} />,
-    color: '#2E5BFF',
+    color: '#2238d8',
     bg: '#eff3ff',
     title: 'Emergency Fund (15%)',
     why: 'Gig income is unpredictable — 3 months of expenses as buffer.',
@@ -1063,7 +1063,7 @@ const SUGGESTIONS_CONFIG = [
   {
     key: 'vehicle',
     icon: <Bike size={18} />,
-    color: '#FFB547',
+    color: '#b86e00',
     bg: '#fffbeb',
     title: 'Vehicle Maintenance (10%)',
     why: 'Your bike is your income — service every 3,000 km.',
@@ -1074,7 +1074,7 @@ const SUGGESTIONS_CONFIG = [
   {
     key: 'fuel',
     icon: <Fuel size={18} />,
-    color: '#26B8FF',
+    color: '#94a3ff',
     bg: '#f0fbff',
     title: 'Fuel Reserve (8%)',
     why: 'Petrol prices fluctuate — a buffer prevents cash crunches.',
@@ -1085,7 +1085,7 @@ const SUGGESTIONS_CONFIG = [
   {
     key: 'health',
     icon: <HeartPulse size={18} />,
-    color: '#3DD598',
+    color: '#12875a',
     bg: '#f0fdf4',
     title: 'Health Insurance (5%)',
     why: 'No employer coverage — you must self-insure.',
@@ -1106,5 +1106,5 @@ const SUGGESTIONS_CONFIG = [
   },
 ];
 
-const PIE_COLORS = ['#FF5B6E', '#2E5BFF', '#FFB547', '#26B8FF', '#3DD598', '#8B5CF6', '#94a3b8'];
+const PIE_COLORS = ['#d93a1c', '#2238d8', '#b86e00', '#94a3ff', '#12875a', '#8B5CF6', '#646773'];
 

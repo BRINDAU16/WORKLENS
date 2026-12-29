@@ -42,9 +42,9 @@ export default function StatCard({ label, value, change, changeLabel, icon, colo
         <p className="label-xs">{label}</p>
         <div className={`p-2 rounded-xl ${cfg.icon} flex-shrink-0`}>{icon}</div>
       </div>
-      <p className="text-[22px] font-bold text-ink tracking-tight leading-none">{value}</p>
+      <p className="text-[22px] font-bold text-ink leading-none">{value}</p>
       {change !== undefined && (
-        <div className={`mt-2 flex items-center gap-1 text-[11px] font-semibold ${positive ? 'text-success-dark' : 'text-danger-dark'}`}>
+        <div className={`mt-2 flex items-center gap-1 text-[13px] font-semibold ${positive ? 'text-success-dark' : 'text-danger-dark'}`}>
           {positive ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
           {positive ? '+' : ''}{change}% {changeLabel}
         </div>

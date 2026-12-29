@@ -102,7 +102,7 @@ export default function AIAssistant() {
         title="AI Assistant"
         subtitle="Ask anything about your fares, earnings, rights, and Bengaluru gig work."
         actions={
-          <button onClick={reset} className="btn-ghost flex items-center gap-1.5 text-xs">
+          <button onClick={reset} className="btn-ghost flex items-center gap-1.5 text-sm">
             <RefreshCw size={13} /> New chat
           </button>
         }
@@ -114,10 +114,10 @@ export default function AIAssistant() {
 
           {/* Active trip context bar */}
           <div className="flex items-center justify-between px-4 py-2.5 border-b border-surface-border bg-surface-raised">
-            <div className="flex items-center gap-2 text-xs text-ink-secondary">
+            <div className="flex items-center gap-2 text-sm text-ink-secondary">
               <MapPin size={12} className="text-brand-500" />
               <span>Context:</span>
-              <span className="font-semibold px-2 py-0.5 rounded-full text-white text-[11px]"
+              <span className="font-semibold px-2 py-0.5 rounded-full text-white text-[13px]"
                 style={{ backgroundColor: PLATFORM_COLORS[ctx.platform] }}>
                 {ctx.platform}
               </span>
@@ -126,7 +126,7 @@ export default function AIAssistant() {
               <span className="text-ink-muted">· {ctx.distance} km · {ctx.date}</span>
             </div>
             <button onClick={() => setShowTrips(v => !v)}
-              className="text-xs text-brand-600 hover:text-brand-700 font-semibold flex items-center gap-1">
+              className="text-sm text-brand-600 hover:text-brand-700 font-semibold flex items-center gap-1">
               Switch trip <ChevronRight size={12} className={`transition-transform ${showTrips ? 'rotate-90' : ''}`} />
             </button>
           </div>
@@ -139,10 +139,10 @@ export default function AIAssistant() {
                 <div className="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 bg-surface-raised">
                   {recentTrips.map(trip => (
                     <button key={trip.id} onClick={() => selectTrip(trip)}
-                      className={`text-left p-2.5 rounded-xl border text-xs transition-all hover:border-brand-300 hover:bg-brand-50
+                      className={`text-left p-2.5 rounded-xl border text-sm transition-all hover:border-brand-300 hover:bg-brand-50
                         ${ctx.platform === trip.platform && ctx.fare === trip.fare ? 'border-brand-400 bg-brand-50' : 'border-surface-border bg-surface-card hover:border-brand-200'}`}>
                       <div className="flex items-center gap-1.5 mb-1">
-                        <span className="px-1.5 py-0.5 rounded-full text-white text-[10px] font-bold"
+                        <span className="px-1.5 py-0.5 rounded-full text-white text-sm font-bold"
                           style={{ backgroundColor: PLATFORM_COLORS[trip.platform] }}>
                           {trip.platform}
                         </span>
@@ -165,7 +165,7 @@ export default function AIAssistant() {
                   initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                   className={`flex gap-2.5 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
                   <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5
-                    ${msg.role === 'assistant' ? 'bg-brand-gradient' : 'bg-surface-muted'}`}>
+                    ${msg.role === 'assistant' ? 'bg-brand-600' : 'bg-surface-muted'}`}>
                     {msg.role === 'assistant'
                       ? <Bot size={13} className="text-white" />
                       : <User size={13} className="text-ink-secondary" />}
@@ -173,7 +173,7 @@ export default function AIAssistant() {
                   <div className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm leading-relaxed space-y-1
                     ${msg.role === 'assistant'
                       ? 'bg-surface-raised text-ink rounded-tl-sm border border-surface-border'
-                      : 'bg-brand-gradient text-white rounded-tr-sm'}`}>
+                      : 'bg-brand-600 text-white rounded-tr-sm'}`}>
                     {msg.role === 'assistant' ? renderMessage(msg.content) : msg.content}
                   </div>
                 </motion.div>
@@ -183,7 +183,7 @@ export default function AIAssistant() {
             {/* Typing indicator */}
             {loading && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-2.5">
-                <div className="w-7 h-7 rounded-full bg-brand-gradient flex items-center justify-center">
+                <div className="w-7 h-7 rounded-full bg-brand-600 flex items-center justify-center">
                   <Bot size={13} className="text-white" />
                 </div>
                 <div className="bg-surface-raised border border-surface-border rounded-2xl rounded-tl-sm px-4 py-3">
@@ -203,13 +203,13 @@ export default function AIAssistant() {
           {/* Suggestions */}
           {messages.length <= 1 && (
             <div className="px-4 pb-2">
-              <p className="text-[11px] text-ink-muted mb-2 flex items-center gap-1">
+              <p className="text-[13px] text-ink-muted mb-2 flex items-center gap-1">
                 <Sparkles size={11} className="text-brand-400" /> Try asking
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {SUGGESTIONS.slice(0, 5).map(s => (
                   <button key={s} onClick={() => send(s)}
-                    className="text-xs px-3 py-1.5 bg-surface-raised hover:bg-brand-50 hover:text-brand-700 text-ink-secondary rounded-full border border-surface-border hover:border-brand-200 transition-all">
+                    className="text-sm px-3 py-1.5 bg-surface-raised hover:bg-brand-50 hover:text-brand-700 text-ink-secondary rounded-full border border-surface-border hover:border-brand-200 transition-all">
                     {s}
                   </button>
                 ))}
@@ -242,7 +242,7 @@ export default function AIAssistant() {
             <div className="space-y-1.5">
               {SUGGESTIONS.map(s => (
                 <button key={s} onClick={() => send(s)}
-                  className="w-full text-left text-xs px-3 py-2 rounded-xl text-ink-secondary hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 border border-transparent transition-all">
+                  className="w-full text-left text-sm px-3 py-2 rounded-xl text-ink-secondary hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 border border-transparent transition-all">
                   {s}
                 </button>
               ))}
@@ -251,10 +251,10 @@ export default function AIAssistant() {
 
           <div className="card p-4">
             <p className="label-xs mb-3">Current Context</p>
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-ink-muted">Platform</span>
-                <span className="font-semibold px-2 py-0.5 rounded-full text-white text-[10px]"
+                <span className="font-semibold px-2 py-0.5 rounded-full text-white text-sm"
                   style={{ backgroundColor: PLATFORM_COLORS[ctx.platform] }}>
                   {ctx.platform}
                 </span>
