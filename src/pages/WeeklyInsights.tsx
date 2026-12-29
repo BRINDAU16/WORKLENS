@@ -7,12 +7,12 @@ import Card from '../components/Card';
 import PageHeader from '../components/PageHeader';
 import StatCard from '../components/StatCard';
 import { mockWeeklyInsights, formatCurrency } from '../utils/mockData';
-import { DollarSign, Clock, Briefcase, TrendingUp } from 'lucide-react';
+import { IndianRupee, Clock, Briefcase, TrendingUp } from 'lucide-react';
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="glass rounded-xl px-3 py-2 shadow-lg text-xs space-y-1">
+    <div className="glass rounded-xl px-3 py-2 shadow-lg text-sm space-y-1">
       <p className="font-semibold text-slate-700">{label}</p>
       {payload.map((p: any) => (
         <p key={p.name} style={{ color: p.color }}>{p.name}: {p.name.includes('Hours') ? `${p.value}h` : formatCurrency(p.value)}</p>
@@ -27,11 +27,11 @@ export default function WeeklyInsights() {
   const earningsChange = Math.round(((latest.earnings - prev.earnings) / prev.earnings) * 100);
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="px-5 py-5 lg:px-6">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="page-wrap">
       <PageHeader title="Weekly Insights" subtitle="Track your performance trends over time." />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatCard label="This Week" value={formatCurrency(latest.earnings)} change={earningsChange} changeLabel="vs last week" icon={<DollarSign size={18} />} color="blue" index={0} />
+        <StatCard label="This Week" value={formatCurrency(latest.earnings)} change={earningsChange} changeLabel="vs last week" icon={<IndianRupee size={18} />} color="blue" index={0} />
         <StatCard label="Hours Logged" value={`${latest.hours}h`} change={5} changeLabel="vs last week" icon={<Clock size={18} />} color="warn" index={1} />
         <StatCard label="Jobs Completed" value={latest.jobs} change={2} changeLabel="vs last week" icon={<Briefcase size={18} />} color="navy" index={2} />
         <StatCard label="Net Pay" value={formatCurrency(latest.netPay)} change={earningsChange - 2} changeLabel="after expenses" icon={<TrendingUp size={18} />} color="success" index={3} />
@@ -44,13 +44,13 @@ export default function WeeklyInsights() {
             <p className="section-subtitle mb-4">Gross vs take-home comparison</p>
             <ResponsiveContainer width="100%" height={220}>
               <ComposedChart data={mockWeeklyInsights} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="week" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} tickFormatter={v => `$${v}`} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e3e3df" />
+                <XAxis dataKey="week" tick={{ fontSize: 11, fill: '#646773' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#646773' }} axisLine={false} tickLine={false} tickFormatter={v => `₹${v}`} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="earnings" name="Earnings" fill="#bfdbfe" radius={[4, 4, 0, 0]} />
-                <Line type="monotone" dataKey="netPay" name="Net Pay" stroke="#3b82f6" strokeWidth={2} dot={{ r: 3, fill: '#3b82f6' }} />
+                <Bar dataKey="earnings" name="Earnings" fill="#c0c9ff" radius={[4, 4, 0, 0]} />
+                <Line type="monotone" dataKey="netPay" name="Net Pay" stroke="#2238d8" strokeWidth={2} dot={{ r: 3, fill: '#2238d8' }} />
               </ComposedChart>
             </ResponsiveContainer>
           </Card>
@@ -62,13 +62,13 @@ export default function WeeklyInsights() {
             <p className="section-subtitle mb-4">Workload distribution by week</p>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={mockWeeklyInsights} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="week" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e3e3df" />
+                <XAxis dataKey="week" tick={{ fontSize: 11, fill: '#646773' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#646773' }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="hours" name="Hours Worked" fill="#a78bfa" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="jobs" name="Jobs" fill="#6ee7b7" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="hours" name="Hours Worked" fill="#2238d8" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="jobs" name="Jobs" fill="#94a3ff" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </Card>
@@ -84,7 +84,7 @@ export default function WeeklyInsights() {
               <thead>
                 <tr className="border-b border-slate-100">
                   {['Week', 'Gross Earnings', 'Net Pay', 'Hours', 'Jobs', 'Effective Rate'].map(h => (
-                    <th key={h} className="text-left py-2.5 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{h}</th>
+                    <th key={h} className="text-left py-2.5 px-3 text-sm font-semibold text-slate-500">{h}</th>
                   ))}
                 </tr>
               </thead>

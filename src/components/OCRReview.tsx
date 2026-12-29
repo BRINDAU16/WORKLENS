@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle, Edit3, Code, Save, RotateCcw } from 'lucide-react';
+import { CheckCircle, Save, RotateCcw } from 'lucide-react';
 import type { OCRExtraction, BLRPlatform } from '../types';
 import Button from './Button';
 
@@ -16,25 +16,21 @@ interface OCRReviewProps {
   onReset: () => void;
 }
 
-type Tab = 'form' | 'json';
-
 export default function OCRReview({ data, onSave, onReset }: OCRReviewProps) {
   const [form, setForm] = useState<OCRExtraction>(data);
-  const [tab, setTab] = useState<Tab>('form');
   const [saved, setSaved] = useState(false);
 
   const set = (k: keyof OCRExtraction) => (v: string) =>
     setForm(f => ({ ...f, [k]: v }));
 
   const handleSave = () => {
-    onSave({ ...form, source: form.source === 'mock' ? 'manual' : form.source });
+    onSave({ ...form, source: form.source });
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   };
 
   const pct = Math.round(form.confidence * 100);
   const confColor = pct >= 85 ? 'text-success-dark' : pct >= 65 ? 'text-warn-dark' : 'text-danger-dark';
-  const confBg    = pct >= 85 ? 'bg-success'        : pct >= 65 ? 'bg-warn'        : 'bg-danger';
 
   const fields: { key: keyof OCRExtraction; label: string; placeholder: string; half?: boolean }[] = [
     { key: 'orderId',  label: 'Order ID',       placeholder: 'e.g. SW-BLR-20240129-4821', half: true },
@@ -43,8 +39,8 @@ export default function OCRReview({ data, onSave, onReset }: OCRReviewProps) {
     { key: 'fare',     label: 'Fare (₹)',        placeholder: 'e.g. 148',                  half: true },
     { key: 'distance', label: 'Distance (km)',   placeholder: 'e.g. 6.3',                  half: true },
     { key: 'duration', label: 'Duration',        placeholder: 'e.g. 27 min',               half: true },
-    { key: 'pickup',   label: 'Pickup Location', placeholder: 'e.g. Koramangala 5th Block' },
-    { key: 'drop',     label: 'Drop Location',   placeholder: 'e.g. HSR Layout Sector 2'  },
+    { key: 'pickup',   label: 'Pickup', placeholder: 'e.g. Koramangala 5th Block' },
+    { key: 'drop',     label: 'Drop-off',   placeholder: 'e.g. HSR Layout Sector 2'  },
   ];
 
   return (
@@ -53,43 +49,26 @@ export default function OCRReview({ data, onSave, onReset }: OCRReviewProps) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           {form.platform && (
-            <span className="px-3 py-1 rounded-full text-xs font-bold text-white"
+            <span className="px-3 py-1 rounded-full text-sm font-bold text-white"
               style={{ backgroundColor: PLATFORM_COLORS[form.platform as BLRPlatform] }}>
               {form.platform}
             </span>
           )}
           <div>
-            <p className="text-sm font-semibold text-ink">
-              {form.source === 'tesseract' ? 'Tesseract OCR' : form.source === 'mock' ? 'Mock Extraction' : 'Manually Edited'}
-            </p>
-            <div className="flex items-center gap-2 mt-0.5">
-              <div className="h-1.5 w-24 bg-surface-muted rounded-full overflow-hidden">
-                <div className={`h-full ${confBg} rounded-full transition-all`} style={{ width: `${pct}%` }} />
-              </div>
-              <span className={`text-xs font-semibold ${confColor}`}>{pct}% confidence</span>
-            </div>
+            {form.source === 'manual'
+              ? <p className="text-[15px] font-semibold text-ink">We couldn’t read this image. Fill in the details below.</p>
+              : <p className={`text-[15px] font-semibold ${pct >= 65 ? 'text-ink' : confColor}`}>{pct >= 65 ? 'Read from your screenshot' : 'Hard to read. Please check every field.'}</p>}
           </div>
-        </div>
-        <div className="flex gap-1 bg-surface-raised rounded-xl p-1">
-          {(['form', 'json'] as Tab[]).map(t => (
-            <button key={t} onClick={() => setTab(t)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5
-                ${tab === t ? 'bg-surface-card shadow-xs text-ink' : 'text-ink-muted hover:text-ink'}`}>
-              {t === 'form' ? <Edit3 size={12} /> : <Code size={12} />}
-              {t === 'form' ? 'Edit Fields' : 'JSON'}
-            </button>
-          ))}
         </div>
       </div>
 
-      {tab === 'form' ? (
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-ink-secondary mb-1.5">Platform</label>
+            <label className="block text-sm font-semibold text-ink-secondary mb-1.5">Platform</label>
             <div className="flex gap-2 flex-wrap">
               {PLATFORMS.map(p => (
                 <button key={p} onClick={() => set('platform')(p)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all
+                  className={`px-3 py-1.5 rounded-xl text-sm font-semibold border transition-all
                     ${form.platform === p ? 'text-white border-transparent' : 'bg-surface-card border-surface-border text-ink-secondary hover:border-brand-200'}`}
                   style={form.platform === p ? { backgroundColor: PLATFORM_COLORS[p] } : {}}>
                   {p}
@@ -100,46 +79,33 @@ export default function OCRReview({ data, onSave, onReset }: OCRReviewProps) {
           <div className="grid grid-cols-2 gap-3">
             {fields.map(({ key, label, placeholder, half }) => (
               <div key={key} className={half ? '' : 'col-span-2'}>
-                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">{label}</label>
+                <label className="block text-sm font-semibold text-ink-secondary mb-1.5">{label}</label>
                 <input className="input" placeholder={placeholder}
                   value={String(form[key] ?? '')} onChange={e => set(key)(e.target.value)} />
               </div>
             ))}
           </div>
         </div>
-      ) : (
-        <div className="bg-ink rounded-xl p-4 overflow-auto max-h-72">
-          <pre className="text-xs text-accent font-mono leading-relaxed">
-            {JSON.stringify({
-              platform: form.platform, orderId: form.orderId,
-              fare: `₹${form.fare}`, distance: `${form.distance} km`,
-              duration: form.duration, pickup: form.pickup, drop: form.drop,
-              date: form.date, time: form.time,
-              confidence: `${pct}%`, source: form.source,
-            }, null, 2)}
-          </pre>
-        </div>
-      )}
 
       {form.rawText && (
         <details>
-          <summary className="text-xs text-ink-muted cursor-pointer hover:text-ink-secondary select-none">
-            View raw OCR text
+          <summary className="text-sm text-ink-muted cursor-pointer hover:text-ink-secondary select-none">
+            See the text we read
           </summary>
-          <div className="mt-2 bg-surface-raised rounded-xl p-3 text-xs text-ink-secondary font-mono whitespace-pre-wrap max-h-32 overflow-y-auto border border-surface-border">
+          <div className="mt-2 bg-surface-raised rounded-xl p-3 text-sm text-ink-secondary font-mono whitespace-pre-wrap max-h-32 overflow-y-auto border border-surface-border">
             {form.rawText}
           </div>
         </details>
       )}
 
       <div className="flex items-center justify-between pt-3 border-t border-surface-border">
-        <Button variant="ghost" icon={<RotateCcw size={13} />} onClick={onReset}>Scan Another</Button>
+        <Button variant="ghost" icon={<RotateCcw size={13} />} onClick={onReset}>Start again</Button>
         <Button
           icon={saved ? <CheckCircle size={14} /> : <Save size={14} />}
           onClick={handleSave}
           variant={saved ? 'accent' : 'primary'}
         >
-          {saved ? 'Saved!' : 'Save Job'}
+          {saved ? 'Saved!' : 'Check this trip'}
         </Button>
       </div>
     </motion.div>

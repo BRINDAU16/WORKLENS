@@ -236,44 +236,38 @@ export default function HelpDesk() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8"
+      className="page-wrap space-y-8"
     >
       {/* ───────────────────────────────────────────────────────────────────────────── */}
       {/* HERO BANNER & SEARCH */}
       {/* ───────────────────────────────────────────────────────────────────────────── */}
-      <div className="relative rounded-3xl bg-gradient-to-br from-brand-900 via-indigo-900 to-slate-900 text-white p-6 sm:p-10 shadow-xl overflow-hidden">
+      <div className="relative rounded-3xl bg-brand-600 text-white p-6 sm:p-10 shadow-xl overflow-hidden">
         {/* Background Decorative Blur Orbs */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-brand-500/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-3xl mx-auto text-center space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-cyan-300 text-xs font-semibold">
-            <LifeBuoy size={14} className="text-cyan-400" />
-            <span>WORKLENS Help & Support Hub</span>
-          </div>
 
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-            How can we help you today?
+          <h1 className="text-[36px] sm:text-[48px] leading-none font-extrabold text-white">
+            How can we help?
           </h1>
-          <p className="text-xs sm:text-base text-slate-300">
-            Search for instant solutions, platform helplines, gig worker rights & AI assistance.
+          <p className="text-xs sm:text-base text-brand-100">
+            Find answers, platform helplines and your rights.
           </p>
 
           {/* Search Bar */}
           <div className="relative max-w-2xl mx-auto pt-2">
             <div className="relative flex items-center">
-              <Search size={20} className="absolute left-4 text-slate-400 pointer-events-none" />
+              <Search size={20} className="absolute left-4 text-ink-muted pointer-events-none" />
               <input
                 type="text"
-                placeholder="Search common questions (e.g., payment delay, fuel costs, account block, SOS)..."
+                placeholder="Search for a question"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-10 py-3.5 sm:py-4 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 text-white placeholder-slate-400 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:bg-white/15 transition-all shadow-lg"
+                className="w-full pl-12 pr-10 py-3.5 sm:py-4 rounded-2xl bg-white border border-white text-ink placeholder-ink-muted text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-400  transition-all shadow-lg"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                  className="absolute right-3 p-1.5 rounded-xl text-brand-100 hover:text-white hover:bg-white/10 transition-colors"
                 >
                   <X size={16} />
                 </button>
@@ -282,12 +276,12 @@ export default function HelpDesk() {
 
             {/* Quick Search Suggestions */}
             <div className="flex flex-wrap items-center justify-center gap-2 mt-3">
-              <span className="text-[11px] text-slate-400">Popular:</span>
+              <span className="text-[13px] text-brand-100">Popular:</span>
               {['Underpaid trip', 'Payment delay', 'Deactivation appeal', 'Night SOS'].map((term) => (
                 <button
                   key={term}
                   onClick={() => setSearchQuery(term)}
-                  className="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 border border-white/10 transition-colors"
+                  className="text-[13px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-brand-100 border border-white/10 transition-colors"
                 >
                   {term}
                 </button>
@@ -300,90 +294,25 @@ export default function HelpDesk() {
       {/* ───────────────────────────────────────────────────────────────────────────── */}
       {/* EMERGENCY INDIAN HELPLINES BANNER */}
       {/* ───────────────────────────────────────────────────────────────────────────── */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-red-900 via-rose-900 to-slate-900 border border-red-500/30 text-white shadow-lg space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-red-500 text-white flex items-center justify-center font-bold shadow-md animate-pulse">
-              <ShieldAlert size={22} />
-            </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-                Emergency & Crisis Helplines (India)
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/30 text-red-300 font-bold border border-red-400/30 uppercase tracking-wider">
-                  24x7 Toll-Free
-                </span>
-              </h2>
-              <p className="text-xs text-red-200/90">
-                Tap any helpline to dial immediately in case of medical emergency, accident, or physical distress.
-              </p>
-            </div>
-          </div>
+      <section className="bg-danger-dark text-white rounded-xl p-5 sm:p-6">
+        <h2 className="text-2xl font-bold">In an emergency, call</h2>
+        <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-3">
+          {[['112', 'Police or any emergency'], ['108', 'Ambulance'], ['101', 'Fire'], ['1091', 'Women’s safety'], ['1033', 'Highway help']].map(([number, label]) => (
+            <a key={number} href={`tel:${number}`} className="block rounded-lg border border-white/35 p-3 hover:bg-white/10">
+              <span className="block font-display font-bold text-[32px] leading-none">{number}</span>
+              <span className="block mt-1 text-sm">{label}</span>
+            </a>
+          ))}
         </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-          <a
-            href="tel:112"
-            className="p-3 rounded-2xl bg-white/10 hover:bg-red-500/30 border border-white/15 transition-all text-center group"
-          >
-            <p className="text-[10px] text-red-200 uppercase font-semibold">Police / Emergency</p>
-            <p className="text-lg font-black text-white group-hover:scale-105 transition-transform">112</p>
-            <span className="text-[10px] text-red-300">National Helpline</span>
-          </a>
-
-          <a
-            href="tel:108"
-            className="p-3 rounded-2xl bg-white/10 hover:bg-red-500/30 border border-white/15 transition-all text-center group"
-          >
-            <p className="text-[10px] text-red-200 uppercase font-semibold">Medical Ambulance</p>
-            <p className="text-lg font-black text-white group-hover:scale-105 transition-transform">108 / 102</p>
-            <span className="text-[10px] text-red-300">Disaster & Trauma</span>
-          </a>
-
-          <a
-            href="tel:101"
-            className="p-3 rounded-2xl bg-white/10 hover:bg-red-500/30 border border-white/15 transition-all text-center group"
-          >
-            <p className="text-[10px] text-red-200 uppercase font-semibold">Fire Force</p>
-            <p className="text-lg font-black text-white group-hover:scale-105 transition-transform">101</p>
-            <span className="text-[10px] text-red-300">Rescue & Safety</span>
-          </a>
-
-          <a
-            href="tel:1091"
-            className="p-3 rounded-2xl bg-white/10 hover:bg-red-500/30 border border-white/15 transition-all text-center group"
-          >
-            <p className="text-[10px] text-red-200 uppercase font-semibold">Women's Safety</p>
-            <p className="text-lg font-black text-white group-hover:scale-105 transition-transform">1091</p>
-            <span className="text-[10px] text-red-300">Harassment Protection</span>
-          </a>
-
-          <a
-            href="tel:1033"
-            className="p-3 rounded-2xl bg-white/10 hover:bg-red-500/30 border border-white/15 transition-all text-center group"
-          >
-            <p className="text-[10px] text-red-200 uppercase font-semibold">Highway Emergency</p>
-            <p className="text-lg font-black text-white group-hover:scale-105 transition-transform">1033</p>
-            <span className="text-[10px] text-red-300">NHAI Helpline</span>
-          </a>
-
-          <a
-            href="tel:1800112500"
-            className="p-3 rounded-2xl bg-white/10 hover:bg-red-500/30 border border-white/15 transition-all text-center group"
-          >
-            <p className="text-[10px] text-red-200 uppercase font-semibold">Gig Workers Union</p>
-            <p className="text-sm font-black text-white group-hover:scale-105 transition-transform truncate">1800-11-2500</p>
-            <span className="text-[10px] text-red-300">Welfare Board</span>
-          </a>
-        </div>
-      </div>
+      </section>
 
       {/* ───────────────────────────────────────────────────────────────────────────── */}
       {/* QUICK ACTIONS GRID */}
       {/* ───────────────────────────────────────────────────────────────────────────── */}
       <div className="space-y-3">
-        <h2 className="text-sm font-bold text-ink uppercase tracking-wider flex items-center gap-2">
+        <h2 className="text-sm font-bold text-ink flex items-center gap-2">
           <Zap size={16} className="text-brand-500" />
-          Quick Support Actions
+          Get something done
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -403,7 +332,7 @@ export default function HelpDesk() {
               <h3 className="text-sm font-bold text-ink group-hover:text-brand-600 transition-colors">
                 Generate Complaint
               </h3>
-              <p className="text-xs text-ink-muted mt-1">
+              <p className="text-sm text-ink-muted mt-1">
                 Draft legal grievance notices for underpaid trips & missing surge pay.
               </p>
             </div>
@@ -413,19 +342,19 @@ export default function HelpDesk() {
           <motion.button
             whileHover={{ y: -3 }}
             onClick={() => setActiveModal('support')}
-            className="p-5 rounded-2xl bg-surface-card border border-surface-border hover:border-indigo-300 shadow-xs hover:shadow-md transition-all text-left flex flex-col justify-between group"
+            className="p-5 rounded-2xl bg-surface-card border border-surface-border hover:border-brand-300 shadow-xs hover:shadow-md transition-all text-left flex flex-col justify-between group"
           >
             <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors flex items-center justify-center">
+              <div className="w-10 h-10 rounded-2xl bg-brand-50 text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition-colors flex items-center justify-center">
                 <PhoneCall size={20} />
               </div>
-              <ExternalLink size={16} className="text-ink-muted group-hover:text-indigo-600 transition-colors" />
+              <ExternalLink size={16} className="text-ink-muted group-hover:text-brand-600 transition-colors" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-ink group-hover:text-indigo-600 transition-colors">
+              <h3 className="text-sm font-bold text-ink group-hover:text-brand-600 transition-colors">
                 Platform Helplines
               </h3>
-              <p className="text-xs text-ink-muted mt-1">
+              <p className="text-sm text-ink-muted mt-1">
                 Direct phone numbers & emails for Swiggy, Zomato, Uber & Ola support.
               </p>
             </div>
@@ -447,7 +376,7 @@ export default function HelpDesk() {
               <h3 className="text-sm font-bold text-ink group-hover:text-emerald-600 transition-colors">
                 Know Your Rights
               </h3>
-              <p className="text-xs text-ink-muted mt-1">
+              <p className="text-sm text-ink-muted mt-1">
                 Indian labor guidelines, minimum wage rules & protection against illegal bans.
               </p>
             </div>
@@ -469,7 +398,7 @@ export default function HelpDesk() {
               <h3 className="text-sm font-bold text-ink group-hover:text-amber-600 transition-colors">
                 Payment Delay Help
               </h3>
-              <p className="text-xs text-ink-muted mt-1">
+              <p className="text-sm text-ink-muted mt-1">
                 Step-by-step recovery workflow for overdue weekly payout deposits.
               </p>
             </div>
@@ -494,7 +423,7 @@ export default function HelpDesk() {
                 <button
                   key={cat.id}
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all ${
                     isSelected
                       ? 'bg-brand-600 text-white shadow-xs'
                       : 'bg-surface-card border border-surface-border text-ink-secondary hover:text-ink hover:bg-surface-muted'
@@ -512,7 +441,7 @@ export default function HelpDesk() {
             <h3 className="text-base font-bold text-ink flex items-center gap-2">
               <HelpCircle size={18} className="text-brand-500" />
               Frequently Asked Questions
-              <span className="text-xs text-ink-muted font-normal">
+              <span className="text-sm text-ink-muted font-normal">
                 ({filteredFaqs.length} results)
               </span>
             </h3>
@@ -524,12 +453,12 @@ export default function HelpDesk() {
               <div className="p-8 rounded-2xl bg-surface-card border border-surface-border text-center space-y-3">
                 <Search size={32} className="mx-auto text-ink-muted" />
                 <p className="text-sm font-semibold text-ink">No matching help articles found</p>
-                <p className="text-xs text-ink-muted max-w-sm mx-auto">
+                <p className="text-sm text-ink-muted max-w-sm mx-auto">
                   Try searching for general keywords or ask our AI Support Assistant on the right.
                 </p>
                 <button
                   onClick={() => { setSearchQuery(''); setActiveCategory('all'); }}
-                  className="px-4 py-2 rounded-xl bg-brand-50 text-brand-600 text-xs font-bold hover:bg-brand-100 transition-colors"
+                  className="px-4 py-2 rounded-xl bg-brand-50 text-brand-600 text-sm font-bold hover:bg-brand-100 transition-colors"
                 >
                   Reset Filters
                 </button>
@@ -576,14 +505,14 @@ export default function HelpDesk() {
                           exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.2 }}
                         >
-                          <div className="px-4 pb-4 pt-1 border-t border-surface-border/60 text-xs text-ink-secondary leading-relaxed space-y-3">
+                          <div className="px-4 pb-4 pt-1 border-t border-surface-border/60 text-sm text-ink-secondary leading-relaxed space-y-3">
                             <p className="whitespace-pre-line">{faq.answer}</p>
 
                             {/* Tags & Action Row */}
                             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                               <div className="flex items-center gap-1.5">
                                 {faq.tags.map((tag) => (
-                                  <span key={tag} className="text-[10px] px-2 py-0.5 rounded-md bg-surface-muted text-ink-muted font-medium">
+                                  <span key={tag} className="text-sm px-2 py-0.5 rounded-md bg-surface-muted text-ink-muted font-medium">
                                     #{tag}
                                   </span>
                                 ))}
@@ -592,12 +521,12 @@ export default function HelpDesk() {
                               <div className="flex items-center gap-3">
                                 <button
                                   onClick={() => copyToClipboard(faq.id, faq.answer)}
-                                  className="flex items-center gap-1 text-[11px] text-ink-muted hover:text-brand-600 transition-colors"
+                                  className="flex items-center gap-1 text-[13px] text-ink-muted hover:text-brand-600 transition-colors"
                                 >
                                   {copiedFaqId === faq.id ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
                                   <span>{copiedFaqId === faq.id ? 'Copied' : 'Copy'}</span>
                                 </button>
-                                <div className="flex items-center gap-1 text-[11px] text-ink-muted">
+                                <div className="flex items-center gap-1 text-[13px] text-ink-muted">
                                   <ThumbsUp size={13} className="text-emerald-600" />
                                   <span>{faq.helpfulCount} found helpful</span>
                                 </div>
@@ -622,9 +551,9 @@ export default function HelpDesk() {
           <div className="rounded-3xl bg-surface-card border border-surface-border shadow-md flex flex-col h-[580px] overflow-hidden">
 
             {/* Chat Header */}
-            <div className="p-4 bg-gradient-to-r from-brand-900 to-indigo-900 text-white flex items-center justify-between">
+            <div className="p-4 bg-brand-700 text-white flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-cyan-400 text-slate-950 flex items-center justify-center font-bold shadow-sm">
+                <div className="w-9 h-9 rounded-xl bg-white text-brand-700 flex items-center justify-center font-bold shadow-sm">
                   <Sparkles size={20} />
                 </div>
                 <div>
@@ -632,7 +561,7 @@ export default function HelpDesk() {
                     WorkLens AI Assistant
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   </h3>
-                  <p className="text-[11px] text-slate-300">24/7 Instant Worker Rights & Help Chat</p>
+                  <p className="text-[13px] text-brand-100">24/7 Instant Worker Rights & Help Chat</p>
                 </div>
               </div>
             </div>
@@ -645,7 +574,7 @@ export default function HelpDesk() {
                   className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
                 >
                   <div
-                    className={`max-w-[85%] p-3.5 rounded-2xl text-xs leading-relaxed ${
+                    className={`max-w-[85%] p-3.5 rounded-2xl text-sm leading-relaxed ${
                       msg.role === 'user'
                         ? 'bg-brand-600 text-white rounded-br-none shadow-xs'
                         : 'bg-surface-card border border-surface-border text-ink rounded-bl-none shadow-xs'
@@ -653,12 +582,12 @@ export default function HelpDesk() {
                   >
                     {msg.text}
                   </div>
-                  <span className="text-[10px] text-ink-muted mt-1 px-1">{msg.time}</span>
+                  <span className="text-sm text-ink-muted mt-1 px-1">{msg.time}</span>
                 </div>
               ))}
 
               {isTyping && (
-                <div className="flex items-center gap-2 p-3 rounded-2xl bg-surface-card border border-surface-border text-xs text-ink-muted w-fit">
+                <div className="flex items-center gap-2 p-3 rounded-2xl bg-surface-card border border-surface-border text-sm text-ink-muted w-fit">
                   <RefreshCw size={14} className="animate-spin text-brand-500" />
                   <span>WorkLens AI is drafting solution...</span>
                 </div>
@@ -675,7 +604,7 @@ export default function HelpDesk() {
                 <button
                   key={chip}
                   onClick={() => handleSendMessage(chip)}
-                  className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-600 hover:bg-brand-100 whitespace-nowrap transition-colors flex-shrink-0"
+                  className="text-sm font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-600 hover:bg-brand-100 whitespace-nowrap transition-colors flex-shrink-0"
                 >
                   + {chip}
                 </button>
@@ -690,7 +619,7 @@ export default function HelpDesk() {
                 value={inputQuery}
                 onChange={(e) => setInputQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-surface-muted border border-surface-border text-xs text-ink placeholder-ink-muted focus:outline-none focus:ring-1 focus:ring-brand-400"
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-surface-muted border border-surface-border text-sm text-ink placeholder-ink-muted focus:outline-none focus:ring-1 focus:ring-brand-400"
               />
               <button
                 onClick={() => handleSendMessage()}
@@ -712,7 +641,7 @@ export default function HelpDesk() {
       {/* ───────────────────────────────────────────────────────────────────────────── */}
       <AnimatePresence>
         {activeModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -730,26 +659,26 @@ export default function HelpDesk() {
               {activeModal === 'support' && (
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center">
                       <PhoneCall size={20} />
                     </div>
                     <div>
                       <h3 className="text-base font-bold text-ink">Official Platform Helplines</h3>
-                      <p className="text-xs text-ink-muted">Direct emergency partner contacts & support emails</p>
+                      <p className="text-sm text-ink-muted">Direct emergency partner contacts & support emails</p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                     {PLATFORM_SUPPORTS.map((item) => (
                       <div key={item.platform} className="p-3.5 rounded-2xl border border-surface-border bg-surface-muted/30 space-y-1">
-                        <p className="text-xs font-bold text-ink">{item.platform}</p>
-                        <p className="text-xs font-semibold text-brand-600 flex items-center gap-1">
+                        <p className="text-sm font-bold text-ink">{item.platform}</p>
+                        <p className="text-sm font-semibold text-brand-600 flex items-center gap-1">
                           <PhoneCall size={12} /> {item.phone}
                         </p>
-                        <p className="text-[11px] text-ink-muted flex items-center gap-1">
+                        <p className="text-[13px] text-ink-muted flex items-center gap-1">
                           <MessageSquare size={12} /> {item.email}
                         </p>
-                        <p className="text-[10px] text-emerald-600 font-medium">{item.hours}</p>
+                        <p className="text-sm text-emerald-600 font-medium">{item.hours}</p>
                       </div>
                     ))}
                   </div>
@@ -765,23 +694,23 @@ export default function HelpDesk() {
                     </div>
                     <div>
                       <h3 className="text-base font-bold text-ink">Gig Worker Legal Rights in India</h3>
-                      <p className="text-xs text-ink-muted">Key protections under Social Security Code & Guidelines</p>
+                      <p className="text-sm text-ink-muted">Key protections under Social Security Code & Guidelines</p>
                     </div>
                   </div>
 
-                  <div className="space-y-3 pt-2 text-xs text-ink-secondary leading-relaxed">
+                  <div className="space-y-3 pt-2 text-sm text-ink-secondary leading-relaxed">
                     <div className="p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-200">
                       <h4 className="font-bold text-emerald-900 mb-1">1. Protection Against Unfair Deactivation</h4>
                       <p>Platforms cannot terminate partner accounts without providing written reasons, log evidence, and a 7-day appeal window.</p>
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-blue-50/50 border border-blue-200">
-                      <h4 className="font-bold text-blue-900 mb-1">2. Transparent Fare Structure & Deductions</h4>
+                    <div className="p-3.5 rounded-2xl bg-brand-50/50 border border-brand-200">
+                      <h4 className="font-bold text-brand-900 mb-1">2. Transparent Fare Structure & Deductions</h4>
                       <p>Workers have the legal right to see itemized breakdowns of base fare, distance rates, customer surge, and platform commission cuts.</p>
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-purple-50/50 border border-purple-200">
-                      <h4 className="font-bold text-purple-900 mb-1">3. Mandatory Accident Insurance</h4>
+                    <div className="p-3.5 rounded-2xl bg-brand-50/50 border border-brand-200">
+                      <h4 className="font-bold text-brand-900 mb-1">3. Mandatory Accident Insurance</h4>
                       <p>All active gig workers are entitled to platform-provided personal accident insurance and medical hospital cover.</p>
                     </div>
                   </div>
@@ -797,29 +726,29 @@ export default function HelpDesk() {
                     </div>
                     <div>
                       <h3 className="text-base font-bold text-ink">Payment Delay Resolution Guide</h3>
-                      <p className="text-xs text-ink-muted">Follow these 3 steps to recover overdue payout funds</p>
+                      <p className="text-sm text-ink-muted">Follow these 3 steps to recover overdue payout funds</p>
                     </div>
                   </div>
 
                   <div className="space-y-3 pt-2">
-                    <div className="p-3.5 rounded-2xl bg-surface-muted border border-surface-border text-xs space-y-1">
+                    <div className="p-3.5 rounded-2xl bg-surface-muted border border-surface-border text-sm space-y-1">
                       <p className="font-bold text-ink">Step 1: Check IFSC & Bank Credentials</p>
                       <p className="text-ink-muted">Ensure your registered bank account has no name mismatch or pending KYC blocks in the partner app.</p>
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-surface-muted border border-surface-border text-xs space-y-1">
+                    <div className="p-3.5 rounded-2xl bg-surface-muted border border-surface-border text-sm space-y-1">
                       <p className="font-bold text-ink">Step 2: Generate Formal Delay Dispute Notice</p>
                       <p className="text-ink-muted">Use WorkLens Complaint Generator to draft an official payment escalation email to the platform audit team.</p>
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-surface-muted border border-surface-border text-xs space-y-1">
-                      <p className="font-bold text-ink">Step 3: Escalate to Labor Helpline (1800-11-2500)</p>
-                      <p className="text-ink-muted">If payout remains pending past 7 days, submit your WorkLens statement to the state gig welfare board.</p>
+                    <div className="p-3.5 rounded-2xl bg-surface-muted border border-surface-border text-sm space-y-1">
+                      <p className="font-bold text-ink">Step 3: Call the e-Shram helpline (14434)</p>
+                      <p className="text-ink-muted">If payout remains pending past 7 days, call this national helpline for platform workers. It’s open 9 am to 6 pm.</p>
                     </div>
 
                     <button
                       onClick={() => { setActiveModal(null); navigate('/complaints'); }}
-                      className="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold hover:bg-brand-700 transition-colors"
+                      className="w-full py-2.5 rounded-xl bg-brand-600 text-white text-sm font-bold hover:bg-brand-700 transition-colors"
                     >
                       Draft Payment Complaint Notice Now →
                     </button>

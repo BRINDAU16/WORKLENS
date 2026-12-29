@@ -31,6 +31,15 @@ function _daysAgo(n: number): Date {
 }
 
 // The 4-day delivery window: today and the 3 days before it
+/** Repeatable "random" numbers, so sample trips keep the same fares after a reload. */
+let _seed = 20260;
+function sampleRandom(): number {
+  _seed = (_seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(_seed ^ (_seed >>> 15), 1 | _seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
 export const DATE_TODAY   = _fmt(_daysAgo(0));
 export const DATE_MINUS1  = _fmt(_daysAgo(1));
 export const DATE_MINUS2  = _fmt(_daysAgo(2));
@@ -199,9 +208,9 @@ let areaIdx = 0;
 export const blrDeliveries: BLRDelivery[] = RAW.map(([platform, distance, duration, date, time, suffix], i) => {
   const peak = getPeakSlot(time);
   const expected = calcExpectedFare(distance, peak, platform);
-  const underpaid = Math.random() < UNDERPAY_CHANCE[platform];
+  const underpaid = sampleRandom() < UNDERPAY_CHANCE[platform];
   // Underpaid jobs get 65–84% of expected; fair jobs get 95–115%
-  const fareRatio = underpaid ? 0.65 + Math.random() * 0.19 : 0.95 + Math.random() * 0.20;
+  const fareRatio = underpaid ? 0.65 + sampleRandom() * 0.19 : 0.95 + sampleRandom() * 0.20;
   const fare = Math.round(expected * fareRatio);
   const fuel = calcFuelCost(distance);
   const vehicle = calcVehicleRunCost(distance);
@@ -269,11 +278,11 @@ export const dailyBLR: DailyBLR[] = DAYS.map((date, i) => {
   return {
     day:      DAY_LABELS[i],
     date,
-    earnings: earnings || Math.round(400 + Math.random() * 600), // fill sparse days
+    earnings: earnings || Math.round(400 + sampleRandom() * 600), // fill sparse days
     net:      Math.round((earnings || 400) - fuel),
-    fuelCost: Math.round(fuel) || Math.round(80 + Math.random() * 60),
-    hours:    Math.round(jobs.reduce((s, d) => s + d.duration, 0) / 60 * 10) / 10 || parseFloat((4 + Math.random() * 4).toFixed(1)),
-    jobs:     jobs.length || Math.round(8 + Math.random() * 8),
+    fuelCost: Math.round(fuel) || Math.round(80 + sampleRandom() * 60),
+    hours:    Math.round(jobs.reduce((s, d) => s + d.duration, 0) / 60 * 10) / 10 || parseFloat((4 + sampleRandom() * 4).toFixed(1)),
+    jobs:     jobs.length || Math.round(8 + sampleRandom() * 8),
   };
 });
 
