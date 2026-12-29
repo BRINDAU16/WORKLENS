@@ -15,6 +15,10 @@ It helps workers understand their earnings, identify **possible underpayments**,
 
 ---
 
+## [Live Demo](https://worklens-ten-theta.vercel.app/)
+
+
+
 ## ✨ Why WorkLens?
 
 Gig platforms make it easy to complete jobs, but workers often lack tools to understand whether their work is:
